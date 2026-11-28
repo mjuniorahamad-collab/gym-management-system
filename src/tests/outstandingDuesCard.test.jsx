@@ -49,12 +49,14 @@ function renderCard(props = {}) {
 }
 
 describe('OutstandingDuesCard', () => {
-  it('shows the prominent total due and member count', () => {
+  it('shows the prominent total due and member count', async () => {
     renderCard()
     expect(screen.getByText('Total outstanding due')).toBeInTheDocument()
-    expect(screen.getByText('₹10,000')).toBeInTheDocument()
+    // The summary figures count up from zero, so the final text lands a beat
+    // after mount rather than in the first frame.
+    expect(await screen.findByText('₹10,000', undefined, { timeout: 3000 })).toBeInTheDocument()
     expect(screen.getByText('Members with dues')).toBeInTheDocument()
-    expect(screen.getByText('2')).toBeInTheDocument()
+    expect(await screen.findByText('2', undefined, { timeout: 3000 })).toBeInTheDocument()
   })
 
   it('lists each member with name, member ID, plan and payment figures', () => {

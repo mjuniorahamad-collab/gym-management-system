@@ -1,6 +1,8 @@
 import { forwardRef } from 'react'
 import clsx from 'clsx'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Loader2 } from 'lucide-react'
+import { springSnappy } from '@/motion/presets'
 
 const VARIANTS = {
   primary: 'btn-primary',
@@ -22,15 +24,20 @@ export const Button = forwardRef(function Button(
   { variant = 'primary', size = 'md', loading = false, className, children, disabled, ...props },
   ref
 ) {
+  const reduce = useReducedMotion()
+  const pressable = !disabled && !loading && !reduce
+
   return (
-    <button
+    <motion.button
       ref={ref}
       className={clsx('btn', VARIANTS[variant], SIZES[size], className)}
       disabled={disabled || loading}
+      whileTap={pressable ? { scale: 0.97 } : undefined}
+      transition={springSnappy}
       {...props}
     >
       {loading && <Loader2 size={16} className="animate-spin" />}
       {children}
-    </button>
+    </motion.button>
   )
 })

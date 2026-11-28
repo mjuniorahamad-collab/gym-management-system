@@ -1,8 +1,8 @@
 export function PageHeader({ title, subtitle, actions, className }) {
   return (
-    <div className={`mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-5 ${className || ''}`}>
+    <div className={`mb-5 flex flex-wrap items-center justify-between gap-3 ${className || ''}`}>
       <div className="min-w-0">
-        <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">
+        <h1 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
           {title}
         </h1>
         {subtitle && (

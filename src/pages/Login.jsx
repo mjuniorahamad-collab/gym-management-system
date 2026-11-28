@@ -3,6 +3,8 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Building2, Dumbbell, KeyRound, Mail, ShieldCheck, User } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { staggerContainer, useMotionVariants } from '@/motion/presets'
 import { gymOnboardingSchema, loginSchema, signupSchema } from '@/schemas/validationSchemas'
 import { useAuth } from '@/context/AuthContext'
 import { useToast } from '@/context/ToastContext'
@@ -68,6 +70,7 @@ export default function Login() {
     completeOnboarding,
     demoSignIn,
   } = useAuth()
+  const { fadeUp } = useMotionVariants()
   const { settings } = useSettings()
   const toast = useToast()
   const navigate = useNavigate()
@@ -197,14 +200,15 @@ export default function Login() {
   if (pendingOnboarding) {
     return (
       <div className="flex min-h-[100dvh]">
-        <div className="relative hidden flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-emerald-600 p-10 lg:flex">
-          <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
-          <div className="absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
+        <div className="relative hidden flex-1 items-center justify-center overflow-hidden bg-[linear-gradient(145deg,#111032_0%,#312e81_48%,#064e3b_100%)] p-12 lg:flex">
+          <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-indigo-400/25 blur-3xl" />
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(80%_80%_at_50%_40%,#000_10%,transparent_75%)]" />
+        <div className="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-emerald-400/20 blur-3xl" />
           <div className="relative max-w-md text-white">
             <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
               <Building2 size={28} />
             </div>
-            <h1 className="text-4xl font-extrabold leading-tight">Welcome aboard</h1>
+            <h1 className="font-display text-5xl font-extrabold leading-[1.05] tracking-tight">Welcome aboard</h1>
             <p className="mt-3 text-lg text-white/85">
               Set up your gym in minutes. Members, payments, classes and analytics — all in one place,
               scoped securely to your own tenant.
@@ -212,13 +216,13 @@ export default function Login() {
           </div>
         </div>
 
-        <div className="flex flex-1 items-center justify-center px-4 py-8 sm:p-6">
+        <div className="flex flex-1 items-center justify-center bg-white/80 px-4 py-8 backdrop-blur-xl dark:bg-slate-950/70 sm:p-6">
           <div className="absolute right-4 top-4">
             <ThemeToggle />
           </div>
           <div className="w-full max-w-sm">
             <div className="mb-8 flex items-center gap-3 lg:hidden">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-600 text-white">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-glow ring-1 ring-inset ring-white/20">
                 <Building2 size={22} />
               </div>
               <div>
@@ -227,7 +231,7 @@ export default function Login() {
               </div>
             </div>
 
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Create your gym</h2>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Create your gym</h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               You don&rsquo;t have a gym yet. Give it a name to provision your Owner account and get started.
             </p>
@@ -297,37 +301,51 @@ export default function Login() {
   return (
     <div className="flex min-h-[100dvh]">
       {/* Brand panel */}
-      <div className="relative hidden flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-emerald-600 p-10 lg:flex">
-        <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
-        <div className="relative max-w-md text-white">
-          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
+      <div className="relative hidden flex-1 items-center justify-center overflow-hidden bg-[linear-gradient(145deg,#111032_0%,#312e81_48%,#064e3b_100%)] p-12 lg:flex">
+        <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-indigo-400/25 blur-3xl" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(80%_80%_at_50%_40%,#000_10%,transparent_75%)]" />
+        <div className="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-emerald-400/20 blur-3xl" />
+        <motion.div
+          initial="hidden"
+          animate="show"
+          variants={staggerContainer(0.08, 0.1)}
+          className="relative max-w-md text-white"
+        >
+          <motion.div
+            variants={fadeUp}
+            className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 backdrop-blur"
+          >
             <Dumbbell size={28} />
-          </div>
-          <h1 className="text-4xl font-extrabold leading-tight">Gym Management System</h1>
-          <p className="mt-3 text-lg text-white/85">
+          </motion.div>
+          <motion.h1
+            variants={fadeUp}
+            className="font-display text-5xl font-extrabold leading-[1.05] tracking-tight"
+          >
+            Gym Management System
+          </motion.h1>
+          <motion.p variants={fadeUp} className="mt-3 text-lg text-white/85">
             {settings.gymName || 'Your gym'}
             {settings.tagline ? ` · ${settings.tagline}` : ''}
-          </p>
-          <ul className="mt-10 space-y-4 text-sm text-white/90">
-            <li className="flex items-center gap-3">
+          </motion.p>
+          <motion.ul variants={fadeUp} className="mt-10 space-y-2.5 text-sm text-white/90">
+            <li className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur">
               <ShieldCheck size={18} className="shrink-0" /> Role-based, secure access for your whole team
             </li>
-            <li className="flex items-center gap-3">
+            <li className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur">
               <KeyRound size={18} className="shrink-0" /> Members, payments, classes and analytics in one place
             </li>
-          </ul>
-        </div>
+          </motion.ul>
+        </motion.div>
       </div>
 
       {/* Form panel */}
-      <div className="flex flex-1 items-center justify-center px-4 py-8 sm:p-6">
+      <div className="flex flex-1 items-center justify-center bg-white/80 px-4 py-8 backdrop-blur-xl dark:bg-slate-950/70 sm:p-6">
         <div className="absolute right-4 top-4">
           <ThemeToggle />
         </div>
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-600 text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-glow ring-1 ring-inset ring-white/20">
               <Dumbbell size={22} />
             </div>
             <div>
@@ -337,7 +355,7 @@ export default function Login() {
           </div>
 
           {/* Sign in / Create account toggle */}
-          <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+          <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-white/70 p-1 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5">
             <button
               type="button"
               onClick={() => {
@@ -346,7 +364,7 @@ export default function Login() {
               }}
               className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
                 mode === MODE_SIGNIN
-                  ? 'bg-white text-slate-900 shadow dark:bg-slate-700 dark:text-white'
+                  ? 'bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900'
                   : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
@@ -360,7 +378,7 @@ export default function Login() {
               }}
               className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
                 mode === MODE_SIGNUP
-                  ? 'bg-white text-slate-900 shadow dark:bg-slate-700 dark:text-white'
+                  ? 'bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900'
                   : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
@@ -370,7 +388,7 @@ export default function Login() {
 
           {mode === MODE_SIGNIN ? (
             <>
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Welcome back</h2>
+              <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Welcome back</h2>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Sign in to manage your gym.</p>
 
               {!isConfigured && (
@@ -444,7 +462,7 @@ export default function Login() {
             </>
           ) : (
             <>
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Create an account</h2>
+              <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Create an account</h2>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Only an invited email can create a new gym. Use the address the app owner invited,
                 then set up your gym right after.

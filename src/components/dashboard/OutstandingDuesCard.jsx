@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { ChevronDown, ChevronUp, Wallet } from 'lucide-react'
+import { CountUp } from '@/motion/CountUp'
+import { staggerContainer, useMotionVariants } from '@/motion/presets'
 import { MemberPhoto } from '@/components/common/MemberPhoto'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -13,6 +16,7 @@ import { formatCurrency } from '@/utils/formatters'
 export function OutstandingDuesCard({ rows = [], totalDue = 0, count = 0, settings, canWrite, onRecord }) {
   const [expanded, setExpanded] = useState(true)
   const currency = settings?.currency
+  const { fadeUp } = useMotionVariants()
 
   return (
     <Card className="overflow-hidden">
@@ -41,27 +45,39 @@ export function OutstandingDuesCard({ rows = [], totalDue = 0, count = 0, settin
       />
 
       <CardBody className="p-0">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-slate-200 bg-amber-50/60 px-5 py-4 dark:border-slate-800 dark:bg-amber-500/5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+        <motion.div
+          initial="hidden"
+          animate="show"
+          variants={staggerContainer(0.09, 0.05)}
+          className="flex flex-wrap items-center gap-x-10 gap-y-3 border-b border-amber-200/60 bg-gradient-to-r from-amber-50 via-amber-50/60 to-transparent px-5 py-5 dark:border-amber-500/15 dark:from-amber-500/10 dark:via-amber-500/5 dark:to-transparent"
+        >
+          <motion.div variants={fadeUp} className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg shadow-amber-500/30 ring-1 ring-inset ring-white/25">
               <Wallet size={18} />
             </div>
             <div>
               <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 Total outstanding due
               </p>
-              <p className="text-2xl font-black text-slate-900 dark:text-slate-100">
-                {formatCurrency(totalDue, currency)}
+              <p className="font-display text-3xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white">
+                <CountUp
+                  value={totalDue}
+                  format={(v) => formatCurrency(v, currency)}
+                  duration={1.1}
+                  delay={0.2}
+                />
               </p>
             </div>
-          </div>
-          <div>
+          </motion.div>
+          <motion.div variants={fadeUp}>
             <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Members with dues
             </p>
-            <p className="text-2xl font-black text-slate-900 dark:text-slate-100">{count}</p>
-          </div>
-        </div>
+            <p className="font-display text-3xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white">
+              <CountUp value={count} duration={0.9} delay={0.3} />
+            </p>
+          </motion.div>
+        </motion.div>
 
         {rows.length === 0 ? (
           <EmptyState
