@@ -459,3 +459,203 @@ body {
     pointer-events: auto;
   }
 }
+
+/* ---------------------------------------------------------------
+   Visual refresh — "Ink & Indigo"
+   Layered so Tailwind utilities still win: these refine the shared
+   primitives (.card/.btn/.input/.badge/table cells) without touching the
+   print and membership-card rules above.
+   --------------------------------------------------------------- */
+
+@layer base {
+  body {
+    background-color: #f6f7fb;
+    background-image:
+      radial-gradient(70rem 42rem at 100% -12%, rgba(79, 70, 229, 0.1), transparent 62%),
+      radial-gradient(52rem 36rem at -12% 0%, rgba(5, 150, 105, 0.07), transparent 58%);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+  }
+
+  html.dark body {
+    background-color: #070b16;
+    background-image:
+      radial-gradient(70rem 42rem at 100% -12%, rgba(99, 102, 241, 0.16), transparent 62%),
+      radial-gradient(52rem 36rem at -12% 0%, rgba(16, 185, 129, 0.1), transparent 58%);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-color: rgb(148 163 184 / 0.35);
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(100 116 139 / 0.55);
+  }
+}
+
+@layer components {
+  .card {
+    border-radius: 1rem;
+    border-color: rgb(226 232 240 / 0.8);
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.03), 0 10px 30px -18px rgba(15, 23, 42, 0.25);
+  }
+
+  .dark .card {
+    border-color: rgb(30 41 59 / 0.7);
+    background-color: rgb(15 23 42 / 0.72);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.03),
+      0 18px 40px -30px rgb(0 0 0 / 0.9);
+  }
+
+  .btn {
+    border-radius: 0.75rem;
+    letter-spacing: -0.01em;
+    transition:
+      transform 0.15s ease,
+      background-color 0.15s ease,
+      background-image 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn-primary {
+    background-image: linear-gradient(180deg, #6366f1, #4f46e5);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 8px 20px -12px rgb(79 70 229 / 0.8);
+  }
+  .btn-primary:hover {
+    background-image: linear-gradient(180deg, #6366f1, #4338ca);
+  }
+  .btn-secondary {
+    background-color: rgb(241 245 249 / 0.9);
+  }
+  .btn-outline {
+    border-color: rgb(226 232 240);
+    background-color: rgb(255 255 255 / 0.6);
+  }
+  .dark .btn-outline {
+    border-color: rgb(51 65 85 / 0.8);
+    background-color: rgb(255 255 255 / 0.03);
+  }
+
+  .input {
+    border-radius: 0.75rem;
+    border-color: rgb(226 232 240);
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+    box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.04);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.15s ease;
+  }
+  .input:focus,
+  .input:focus-visible {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px rgb(99 102 241 / 0.12);
+  }
+  .dark .input {
+    border-color: rgb(51 65 85 / 0.9);
+    background-color: rgb(2 6 23 / 0.4);
+  }
+
+  .badge {
+    letter-spacing: 0.01em;
+  }
+
+  .th {
+    font-size: 11px;
+    letter-spacing: 0.09em;
+  }
+  .td {
+    padding-top: 0.875rem;
+    padding-bottom: 0.875rem;
+  }
+
+  .avatar {
+    box-shadow:
+      0 0 0 2px rgb(255 255 255 / 0.9),
+      0 1px 2px rgb(15 23 42 / 0.12);
+  }
+  .dark .avatar {
+    box-shadow: 0 0 0 2px rgb(15 23 42 / 0.9);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Premium surface details: native dark form controls, balanced headings,
+   and a soft entrance for each routed page. */
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Table refinement: a tinted header strip and a whisper of hover, applied to
+   every data table that already uses the shared `.table-stack` shell. */
+@layer components {
+  .table-stack thead {
+    background-color: rgb(248 250 252 / 0.9);
+  }
+  .dark .table-stack thead {
+    background-color: rgb(255 255 255 / 0.03);
+  }
+  .table-stack tbody tr {
+    transition: background-color 0.15s ease;
+  }
+  .table-stack tbody tr:hover {
+    background-color: rgb(99 102 241 / 0.035);
+  }
+  .dark .table-stack tbody tr:hover {
+    background-color: rgb(255 255 255 / 0.03);
+  }
+}
+
+/* Motion preferences: framer-motion reads the same setting through
+   useReducedMotion, but the CSS animations (pulse skeletons, ping dot, spinners)
+   and the transform transitions live here, so they need the guard too. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

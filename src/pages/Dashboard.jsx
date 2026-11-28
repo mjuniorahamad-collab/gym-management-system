@@ -4,6 +4,7 @@ import {
   Activity,
   AlertCircle,
   CalendarClock,
+  ClipboardCheck,
   CreditCard,
   Dumbbell,
   RefreshCcw,
@@ -11,7 +12,9 @@ import {
   TrendingUp,
   UserPlus,
   Users,
+  Wallet,
 } from 'lucide-react'
+import { motion } from 'framer-motion'
 import { useAuth } from '@/context/AuthContext'
 import { useSettings } from '@/context/SettingsContext'
 import { useToast } from '@/context/ToastContext'
@@ -20,6 +23,8 @@ import { loadSampleData } from '@/services/seedService'
 import { recordPayment } from '@/services/payments'
 import { requireReceiptPrefix } from '@/services/receiptPrefixGuard'
 import { getPtSurcharge } from '@/services/pt'
+import { CountUp } from '@/motion/CountUp'
+import { staggerContainer, useMotionVariants } from '@/motion/presets'
 import { StatCard } from '@/components/charts/StatCard'
 import { RevenueChart } from '@/components/charts/RevenueChart'
 import { MembersTrendChart } from '@/components/charts/MembersTrendChart'
@@ -42,7 +47,13 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { formatCurrency, formatDate, formatDateTime, formatNumber } from '@/utils/formatters'
 import { safeLoadMessage } from '@/utils/loadErrors'
 import { parseDate, addDays } from '@/utils/dateHelpers'
-import { gymDayKey, gymLastNMonthKeys, gymMonthKey, gymTodayKey } from '@/utils/gymTime'
+import {
+  gymDayKey,
+  gymLastNMonthKeys,
+  gymMonthKey,
+  gymTodayKey,
+  resolveGymTimezone,
+} from '@/utils/gymTime'
 import { getCurrentMembershipExpiry, getDaysRemaining, getExpiryBucket, matchesExpiryFilter } from '@/utils/membership'
 import { computeMemberFinanceRollups } from '@/utils/dues'
 import { buildAtRiskMembers } from '@/utils/churnRisk'
@@ -68,9 +79,10 @@ const EXPIRY_BADGES = {
 }
 
 export default function Dashboard() {
-  const { can } = useAuth()
+  const { can, profile } = useAuth()
   const { settings, timezone } = useSettings()
   const toast = useToast()
+  const { fadeUp } = useMotionVariants()
 
   const [expiryFilter, setExpiryFilter] = useState('all')
   const [renewTarget, setRenewTarget] = useState(null)
@@ -295,6 +307,20 @@ export default function Dashboard() {
 
   const upcomingBookings = bookings.items.length
 
+  // The hero's date is a gym-local calendar fact, exactly like "check-ins today"
+  // and "revenue this month" below it — a device in another timezone must not
+  // show yesterday's date above today's numbers.
+  const gymDateLabel = useMemo(
+    () =>
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: resolveGymTimezone(timezone),
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      }).format(new Date()),
+    [timezone]
+  )
+
   const handleLoadSample = async () => {
     try {
       await loadSampleData()
@@ -365,6 +391,80 @@ export default function Dashboard() {
         }
       />
 
+      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#100e2b] p-5 text-white shadow-[0_40px_80px_-40px_rgba(49,46,129,0.95)] ring-1 ring-inset ring-white/10 sm:p-8">
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,#312e81_0%,#4f46e5_45%,#6d28d9_100%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:52px_52px] [mask-image:radial-gradient(120%_100%_at_100%_0%,#000_15%,transparent_72%)]" />
+        <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-white/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-emerald-300/25 blur-3xl" />
+        <motion.div
+          initial="hidden"
+          animate="show"
+          variants={staggerContainer(0.07)}
+          className="relative flex flex-wrap items-end justify-between gap-4"
+        >
+          <div className="min-w-0">
+            <motion.div variants={fadeUp} className="flex items-center gap-2.5">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-70" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-300" />
+              </span>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/75">
+                {gymDateLabel}
+              </p>
+            </motion.div>
+            <motion.h2
+              variants={fadeUp}
+              className="mt-3 max-w-xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl"
+            >
+              {settings.gymName ||
+                (profile?.name ? `Welcome back, ${String(profile.name).split(' ')[0]}` : 'Your gym')}
+            </motion.h2>
+            <motion.p variants={fadeUp} className="mt-2 max-w-md text-sm text-white/75">
+              {settings.tagline || 'Everything happening at your gym today, in one place.'}
+            </motion.p>
+          </div>
+          <motion.div
+            variants={fadeUp}
+            className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-wrap"
+          >
+            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md sm:min-w-[7.5rem] sm:flex-none">
+              <div className="flex items-center gap-1.5 text-white/70">
+                <ClipboardCheck size={12} />
+                <p className="text-[10px] font-semibold uppercase tracking-wider">Check-ins today</p>
+              </div>
+              <p className="mt-1 font-display text-2xl font-bold tabular-nums">
+                <CountUp value={stats.todayCheckIns} format={formatNumber} duration={1} delay={0.3} />
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md sm:min-w-[7.5rem] sm:flex-none">
+              <div className="flex items-center gap-1.5 text-white/70">
+                <Users size={12} />
+                <p className="text-[10px] font-semibold uppercase tracking-wider">Members</p>
+              </div>
+              <p className="mt-1 font-display text-2xl font-bold tabular-nums">
+                <CountUp value={stats.totalMembers} format={formatNumber} duration={1} delay={0.4} />
+              </p>
+            </div>
+            {canFinance && (
+              <div className="col-span-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md sm:col-span-1 sm:min-w-[7.5rem] sm:flex-none">
+                <div className="flex items-center gap-1.5 text-white/70">
+                  <Wallet size={12} />
+                  <p className="text-[10px] font-semibold uppercase tracking-wider">Outstanding</p>
+                </div>
+                <p className="mt-1 font-display text-2xl font-bold tabular-nums">
+                  <CountUp
+                    value={dues.totalDue}
+                    format={(v) => formatCurrency(v, settings.currency)}
+                    duration={1.1}
+                    delay={0.45}
+                  />
+                </p>
+              </div>
+            )}
+          </motion.div>
+        </motion.div>
+      </div>
+
       {leadFollowUps.today + leadFollowUps.overdue > 0 && (
         <Link
           to="/leads"
@@ -386,37 +486,75 @@ export default function Dashboard() {
         </Link>
       )}
 
+      <div className="flex items-center gap-3 pt-1">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+          At a glance
+        </p>
+        <motion.span
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="h-px flex-1 origin-left bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-800"
+        />
+      </div>
+
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
           title="Total Members"
           value={formatNumber(stats.totalMembers)}
+          countValue={stats.totalMembers}
+          formatValue={formatNumber}
           icon={Users}
           tone="indigo"
+          delay={0}
         />
         <StatCard
           title="Active Members"
           value={formatNumber(stats.activeMembers)}
+          countValue={stats.activeMembers}
+          formatValue={formatNumber}
           icon={Dumbbell}
           tone="emerald"
           sub={`${formatNumber(upcomingBookings)} upcoming bookings`}
+          delay={0.06}
         />
         {canFinance && (
           <StatCard
             title="Revenue This Month"
             value={formatCurrency(stats.monthlyIncome, settings.currency)}
+            countValue={stats.monthlyIncome}
+            formatValue={(v) => formatCurrency(v, settings.currency)}
             icon={CreditCard}
             tone="sky"
+            delay={0.12}
           />
         )}
         {canFinance && (
           <StatCard
             title="Expenses This Month"
             value={formatCurrency(stats.monthlyExpense, settings.currency)}
+            countValue={stats.monthlyExpense}
+            formatValue={(v) => formatCurrency(v, settings.currency)}
             icon={TrendingUp}
             tone="rose"
+            delay={0.18}
           />
         )}
       </div>
+
+      {canFinance && (
+        <div className="flex items-center gap-3 pt-1">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+            Needs attention
+          </p>
+          <motion.span
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="h-px flex-1 origin-left bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-800"
+        />
+        </div>
+      )}
 
       {canFinance && <MigrationBanner pendingMembers={pendingOriginPeriods} />}
 
@@ -554,6 +692,18 @@ export default function Dashboard() {
           )}
         </CardBody>
       </Card>
+
+      <div className="flex items-center gap-3 pt-1">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+          Insights
+        </p>
+        <motion.span
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="h-px flex-1 origin-left bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-800"
+        />
+      </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {canFinance && (

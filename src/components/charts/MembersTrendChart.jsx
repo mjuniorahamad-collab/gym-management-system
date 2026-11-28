@@ -1,7 +1,7 @@
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -23,13 +23,50 @@ export function MembersTrendChart({ data }) {
       rows={data.map((d) => ({ Month: d.label, 'New members': d.newMembers }))}
     >
       <ResponsiveContainer width="100%" height={280}>
-      <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-slate-200 dark:text-slate-800" />
-        <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
-        <YAxis tick={{ fontSize: 12, fill: '#94a3b8' }} axisLine={false} tickLine={false} allowDecimals={false} width={30} />
-        <Tooltip {...tooltipStyle} />
-        <Line type="monotone" dataKey="newMembers" name="New members" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} />
-      </LineChart>
+        <AreaChart data={data} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
+          <defs>
+            <linearGradient id="joiners" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#10b981" stopOpacity={0.3} />
+              <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid
+            vertical={false}
+            strokeDasharray="2 6"
+            stroke="currentColor"
+            className="text-slate-200/80 dark:text-slate-800/80"
+          />
+          <XAxis
+            dataKey="label"
+            tick={{ fontSize: 11, fill: '#94a3b8' }}
+            axisLine={false}
+            tickLine={false}
+            dy={6}
+          />
+          <YAxis
+            tick={{ fontSize: 11, fill: '#94a3b8' }}
+            axisLine={false}
+            tickLine={false}
+            allowDecimals={false}
+            width={30}
+          />
+          <Tooltip
+            cursor={{ stroke: '#10b981', strokeWidth: 1, strokeDasharray: '3 4', strokeOpacity: 0.4 }}
+            {...tooltipStyle}
+          />
+          <Area
+            type="monotone"
+            dataKey="newMembers"
+            name="New members"
+            stroke="#10b981"
+            strokeWidth={2.5}
+            fill="url(#joiners)"
+            activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }}
+            isAnimationActive
+            animationDuration={650}
+            animationEasing="ease-out"
+          />
+        </AreaChart>
       </ResponsiveContainer>
     </ChartFrame>
   )
