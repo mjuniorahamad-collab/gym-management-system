@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FormField } from '@/components/ui/FormField'
 import { Input } from '@/components/ui/Input'
@@ -134,8 +134,10 @@ describe('Modal accessibility', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog')).toBeNull()
+    // Focus moves back straight away; the panel itself is removed once its
+    // exit animation has played.
     expect(trigger).toHaveFocus()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 })
 
