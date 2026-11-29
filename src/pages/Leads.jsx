@@ -422,6 +422,9 @@ export default function Leads() {
         plans={plans}
         submitting={submitting}
         onSubmit={handleConvert}
+        title="Convert lead to member"
+        subtitle={`Create a member record from ${converting?.name || 'this lead'}`}
+        submitLabel="Convert & add member"
       />
 
       <ConfirmDialog
