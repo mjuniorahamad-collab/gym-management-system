@@ -56,6 +56,10 @@ function seed() {
     expenses: [{ id: 'e1', amount: 500, category: 'Rent', date: '2026-01-12' }],
     attendance: [{ id: 'a1', memberId: 'm1', date: '2026-01-10' }],
     membershipPlans: PLANS,
+    // The page derives the active-member count from the periods, so these
+    // collections are subscribed to as well.
+    memberships: [],
+    membershipFreezes: [],
   }
 }
 

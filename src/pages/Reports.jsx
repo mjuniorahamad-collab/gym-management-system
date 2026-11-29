@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { formatCurrency, formatNumber } from '@/utils/formatters'
 import { addDaysToKey, resolveGymTimezone } from '@/utils/gymTime'
+import { countActiveMembers } from '@/utils/memberStatus'
 import {
   averageDailyCheckIns,
   defaultReportRange,
@@ -47,11 +48,29 @@ export default function Reports() {
   const expenses = useCollection('expenses')
   const attendance = useCollection('attendance')
   const plans = useCollection('membershipPlans')
+  // Needed only to derive the active-member count below. The stored
+  // `member.status` field is a projection this project does not run, so every
+  // period-less member made the page report 0 active members.
+  const memberships = useCollection('memberships')
+  const freezes = useCollection('membershipFreezes')
 
   const loading =
-    members.loading || payments.loading || expenses.loading || attendance.loading || plans.loading
+    members.loading ||
+    payments.loading ||
+    expenses.loading ||
+    attendance.loading ||
+    plans.loading ||
+    memberships.loading ||
+    freezes.loading
 
-  const loadError = members.error || payments.error || expenses.error || attendance.error || plans.error
+  const loadError =
+    members.error ||
+    payments.error ||
+    expenses.error ||
+    attendance.error ||
+    plans.error ||
+    memberships.error ||
+    freezes.error
 
   // Initialise from the current gym-local day. Held in state so a half-typed
   // range (start moved past end) does not blank the report mid-edit.
@@ -101,14 +120,30 @@ export default function Reports() {
     [payments.items, expenses.items, range, tz]
   )
 
+  const activeMembers = useMemo(
+    () =>
+      countActiveMembers({
+        members: members.items,
+        memberships: memberships.items,
+        freezes: freezes.items,
+        timezone: tz,
+      }),
+    [members.items, memberships.items, freezes.items, tz]
+  )
+
   const totals = useMemo(
     () =>
       rangeTotals(
-        { payments: payments.items, expenses: expenses.items, members: members.items },
+        {
+          payments: payments.items,
+          expenses: expenses.items,
+          members: members.items,
+          activeMembers,
+        },
         range,
         tz
       ),
-    [payments.items, expenses.items, members.items, range, tz]
+    [payments.items, expenses.items, members.items, activeMembers, range, tz]
   )
 
   const membersTrend = useMemo(
