@@ -11,6 +11,7 @@ import { getMembershipCharge } from '@/utils/pt'
 import { exportMembersToCsv } from '@/services/export'
 import { MEMBER_STATUS_FILTERS } from '@/utils/constants'
 import { memberDisplayStatus } from '@/utils/memberStatus'
+import { memberSearchName } from '@/utils/memberSearch'
 import { useAuth } from '@/context/AuthContext'
 import { useSettings } from '@/context/SettingsContext'
 import { useToast } from '@/context/ToastContext'
@@ -197,7 +198,7 @@ export default function Members() {
     try {
       const payload = {
         ...values,
-        searchName: (values.name || '').toLowerCase(),
+        searchName: memberSearchName(values.name),
         email: values.email || '',
         dob: values.dob || '',
         address: values.address || '',
