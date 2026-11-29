@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { duesExportRows, exportFileName, toCsv } from '@/services/export'
+import { gymTodayKey } from '@/utils/gymTime'
 
 /**
  * Decodes the FIRST data cell of a CSV the way a spreadsheet would, so the
@@ -8,9 +9,7 @@ import { duesExportRows, exportFileName, toCsv } from '@/services/export'
  */
 function firstCell(row) {
   if (!row.startsWith('"')) return row
-  return row
-    .slice(1, row.lastIndexOf('"'))
-    .replace(/""/g, '"')
+  return row.slice(1, row.lastIndexOf('"')).replace(/""/g, '"')
 }
 
 const dataRows = (csv) => csv.split('\n').slice(1)
@@ -21,7 +20,7 @@ describe('toCsv spreadsheet formula injection', () => {
   // the file is opened. The apostrophe forces the cell to be literal text.
   it.each([
     ['=HYPERLINK("http://evil.example","click")'],
-    ['=cmd|\'/c calc\'!A1'],
+    ["=cmd|'/c calc'!A1"],
     ['+1+1'],
     ['@SUM(A1:A9)'],
     ['-2+3'],
@@ -34,7 +33,7 @@ describe('toCsv spreadsheet formula injection', () => {
   })
 
   it('neutralises a formula that also needs quoting', () => {
-    const value = '=cmd|\'/c calc\'!A1, with comma'
+    const value = "=cmd|'/c calc'!A1, with comma"
     const row = dataRows(toCsv([{ Title: value }]))[0]
     // Quoted because it contains a comma, and still apostrophe-prefixed so the
     // spreadsheet treats it as text rather than a command.
@@ -67,11 +66,7 @@ describe('toCsv spreadsheet formula injection', () => {
   })
 
   it('keeps the RFC 4180 quoting behaviour', () => {
-    const csv = toCsv([
-      { Note: 'has, comma' },
-      { Note: 'has "quotes"' },
-      { Note: 'has\nnewline' },
-    ])
+    const csv = toCsv([{ Note: 'has, comma' }, { Note: 'has "quotes"' }, { Note: 'has\nnewline' }])
     expect(csv).toBe('Note\n"has, comma"\n"has ""quotes"""\n"has\nnewline"')
   })
 
@@ -105,8 +100,25 @@ describe('accountant export', () => {
   })
 
   it('falls back to today for an unranged (whole-history) export', () => {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = gymTodayKey()
     expect(exportFileName('dues')).toBe(`dues-${today}.csv`)
+  })
+
+  it('dates an unranged export in the gym timezone, not the device one', () => {
+    // 00:30 UTC is still 31 December in Los Angeles but already 1 January in
+    // Kathmandu; the file must be dated the gym's day in both cases.
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(new Date('2026-01-01T00:30:00Z'))
+      expect(exportFileName('dues', undefined, undefined, 'America/Los_Angeles')).toBe(
+        'dues-2025-12-31.csv'
+      )
+      expect(exportFileName('dues', undefined, undefined, 'Asia/Kathmandu')).toBe(
+        'dues-2026-01-01.csv'
+      )
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   /**
