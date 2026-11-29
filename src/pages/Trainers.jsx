@@ -5,6 +5,7 @@ import { createDoc, removeDoc, updateDocById } from '@/services/firestore'
 import { logAudit } from '@/services/audit'
 import { downloadCsv } from '@/services/export'
 import { useAuth } from '@/context/AuthContext'
+import { useSettings } from '@/context/SettingsContext'
 import { useToast } from '@/context/ToastContext'
 import { TrainerForm } from '@/components/common/TrainerForm'
 import { CSVExportButton } from '@/components/common/CSVExportButton'
@@ -19,6 +20,7 @@ import { formatCurrency, formatDate } from '@/utils/formatters'
 
 export default function Trainers() {
   const { can } = useAuth()
+  const { settings } = useSettings()
   const toast = useToast()
 
   const { items: trainers, loading, error, reload } = useCollection('trainers')
@@ -127,7 +129,7 @@ export default function Trainers() {
                       {trainer.specialization || '—'}
                     </td>
                     <td className="td hidden whitespace-nowrap md:table-cell" data-label="Hourly rate">
-                      {formatCurrency(trainer.hourlyRate)}/hr
+                      {formatCurrency(trainer.hourlyRate, settings.currency)}/hr
                     </td>
                     <td className="td hidden whitespace-nowrap lg:table-cell" data-label="Hired">
                       {formatDate(trainer.hireDate)}
