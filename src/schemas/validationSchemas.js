@@ -54,7 +54,7 @@ export const memberSchema = z.object({
   email: email.optional().or(z.literal('')),
   phone,
   dob: z.string().optional().or(z.literal('')),
-  gender: z.enum(['Male', 'Female', 'Other']),
+  gender: z.enum(['Male', 'Female', 'Other'], { error: 'Select a valid gender' }),
   address: z.string().optional().or(z.literal('')),
   fatherName: z.string().optional().or(z.literal('')),
   emergencyName: z.string().optional().or(z.literal('')),
@@ -85,7 +85,9 @@ export const leadSchema = z.object({
   source: z.string().min(1, 'Select a source'),
   interestedPlanId: z.string().optional().or(z.literal('')),
   followUpDate: z.string().optional().or(z.literal('')),
-  status: z.enum(['new', 'contacted', 'trial', 'joined', 'lost']),
+  status: z.enum(['new', 'contacted', 'trial', 'joined', 'lost'], {
+    error: 'Select a valid lead status',
+  }),
   notes: z.string().max(1000).optional().or(z.literal('')),
 })
 
