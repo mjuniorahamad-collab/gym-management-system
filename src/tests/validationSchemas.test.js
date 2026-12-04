@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   expenseSchema,
   gymOnboardingSchema,
+  leadSchema,
   loginSchema,
   memberSchema,
   paymentSchema,
@@ -59,6 +60,34 @@ describe('memberSchema', () => {
 
   it('rejects an invalid phone', () => {
     expect(memberSchema.safeParse({ ...valid, phone: 'abc' }).success).toBe(false)
+  })
+
+  // zod's own enum failure is the literal
+  // `Invalid option: expected one of "Male"|"Female"|"Other"`, which the form
+  // rendered to staff. The schema owns the user-facing sentence instead.
+  it('shows a readable message for an invalid gender', () => {
+    const result = memberSchema.safeParse({ ...valid, gender: 'Robot' })
+    expect(result.success).toBe(false)
+    expect(result.error.issues[0].message).toBe('Select a valid gender')
+  })
+})
+
+describe('leadSchema', () => {
+  const valid = {
+    name: 'Rahul Sharma',
+    phone: '9801234567',
+    source: 'Walk-in',
+    status: 'new',
+  }
+
+  it('accepts a valid lead', () => {
+    expect(leadSchema.safeParse(valid).success).toBe(true)
+  })
+
+  it('shows a readable message for an invalid status', () => {
+    const result = leadSchema.safeParse({ ...valid, status: 'maybe' })
+    expect(result.success).toBe(false)
+    expect(result.error.issues[0].message).toBe('Select a valid lead status')
   })
 })
 
