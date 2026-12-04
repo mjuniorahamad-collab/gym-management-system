@@ -121,6 +121,27 @@ describe('attendance check-in/check-out transactions', () => {
     installTransactionalFirestore()
   })
 
+  /**
+   * The invisible-check-in defect: every reader orders by `createdAt`, so a
+   * record written without it is excluded from the query result set.
+   */
+  it('stamps createdAt so the record reaches createdAt-ordered readers', async () => {
+    const { checkInMember } = await load()
+
+    await checkInMember({
+      memberId: 'm1',
+      timezone: 'Asia/Kolkata',
+      now: new Date('2026-03-10T10:00:00.000Z'),
+    })
+
+    expect(attendanceRows()).toHaveLength(1)
+    expect(attendanceRows()[0]).toHaveProperty('createdAt')
+    // A server timestamp, not the device clock: `checkIn` already carries the
+    // client-chosen instant, and createdAt only has to make the row visible.
+    expect(attendanceRows()[0].createdAt).toBe('__NOW__')
+    expect(mocks.serverTimestamp).toHaveBeenCalled()
+  })
+
   it('writes an attendance record and a session pointer atomically', async () => {
     const { checkInMember } = await load()
     const now = new Date('2026-03-10T10:00:00.000Z')

@@ -155,6 +155,14 @@ export async function checkInMember({ memberId, memberName, source = 'manual', t
       // depend on which device recorded it.
       checkInDay,
       source,
+      // Every reader of this collection (Attendance, member history, Reports)
+      // subscribes with orderBy('createdAt', 'desc'), and Firestore omits a
+      // document that lacks the ordered field entirely — it is not sorted last,
+      // it never arrives. Without this field a successful check-in was written
+      // and then invisible, which is exactly what the front desk reported as
+      // "checked in" with zero rows and a second tap answering "already
+      // checked in today".
+      createdAt: serverTimestamp(),
     })
     tx.set(sessionRef, {
       gymId,
