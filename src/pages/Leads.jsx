@@ -20,6 +20,7 @@ import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { TableSkeleton } from '@/components/ui/Skeleton'
 import { Tabs } from '@/components/ui/Tabs'
 import { formatDate } from '@/utils/formatters'
+import { memberSearchName } from '@/utils/memberSearch'
 import { gymTodayKey } from '@/utils/gymTime'
 import {
   LEAD_FOLLOW_UP_FILTERS,
@@ -147,7 +148,16 @@ export default function Leads() {
   const handleConvert = async (values) => {
     setSubmitting(true)
     try {
-      const memberId = await createDoc('members', { ...values, memberUid: '', photoUrl: '' })
+      const memberId = await createDoc('members', {
+        ...values,
+        // Same field the member form writes. Without it the new member is
+        // excluded from the members list's range query — it does not sort last,
+        // it does not appear at all — while the dashboard count still includes
+        // it, so the desk sees "member added" and then cannot find the member.
+        searchName: memberSearchName(values.name),
+        memberUid: '',
+        photoUrl: '',
+      })
       await logAudit({
         action: 'create',
         entity: 'members',
