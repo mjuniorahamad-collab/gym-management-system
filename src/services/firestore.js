@@ -118,15 +118,26 @@ export async function updateDocById(name, id, data) {
  * be provisioned once. merge:true makes it safe for both the first create and
  * later updates; the security rules still reject any gymId that does not
  * match the caller's bound gym.
+ *
+ * `createdAt` is stamped once, when the document is born, and preserved by
+ * every later upsert of the same id. Without it a document written here is
+ * invisible to every `orderBy('createdAt')` reader — a class booking was
+ * saved successfully but the class still showed "0 booked" and the capacity
+ * guard counted nothing. The existence read is what separates "create" from
+ * "update" here; the web SDK has no merge-and-only-if-absent primitive.
  */
 export async function upsertDoc(name, id, data) {
   if (!isReady()) {
-    mockUpdate(name, id, { ...data })
+    mockUpsert(name, id, { ...data })
     return
   }
   const gymId = getGymId()
   if (!gymId) throw new Error('No gym selected — create blocked before tenancy is established')
-  await setDoc(doc(db, name, id), { ...data, gymId, updatedAt: ts() }, { merge: true })
+  const ref = doc(db, name, id)
+  const existing = await getDoc(ref)
+  const payload = { ...data, gymId, updatedAt: ts() }
+  if (!existing.exists()) payload.createdAt = ts()
+  await setDoc(ref, payload, { merge: true })
 }
 
 /**

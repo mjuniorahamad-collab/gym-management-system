@@ -296,13 +296,20 @@ export function mockUpdate(name, id, data) {
   }
 }
 
-/** Create-or-merge a document at a known id (the mock twin of `setDoc(..., {merge:true})`). */
+/**
+ * Create-or-merge a document at a known id (the mock twin of
+ * `setDoc(..., {merge:true})`).
+ *
+ * A new document gets `createdAt` exactly like the real path does: mock mode
+ * must show the same list ordering the production query would, or a booking
+ * looks fine offline and invisible in production.
+ */
 export function mockUpsert(name, id, data) {
   ensure()
   const now = iso(Date.now())
   const doc = store[name].find((x) => x.id === id)
   if (doc) Object.assign(doc, data, { updatedAt: now })
-  else store[name].unshift({ id, ...data, updatedAt: now })
+  else store[name].unshift({ id, ...data, createdAt: now, updatedAt: now })
 }
 
 export function mockRemove(name, id) {
