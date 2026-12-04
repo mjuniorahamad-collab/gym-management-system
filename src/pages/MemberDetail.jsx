@@ -43,6 +43,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { formatCurrency, formatDate, formatDateTime } from '@/utils/formatters'
 import { getCurrentMembershipExpiry, getDaysRemaining } from '@/utils/membership'
 import { computeMemberLedger } from '@/utils/dues'
+import { gymDayKey, gymTodayKey } from '@/utils/gymTime'
 import { PAYMENT_STATUS_LABELS } from '@/utils/renewal'
 import { ptSurchargeSchema } from '@/schemas/validationSchemas'
 
@@ -191,6 +192,18 @@ export default function MemberDetail() {
     [memberships.items, id]
   )
   const latestMembershipId = memberMemberships[0]?.id
+
+  // A period whose start date is still ahead means the member has already paid
+  // for the next term (a renewal recorded in advance). Without this, the summary
+  // showed only the current expiry and staff could not tell the next term was
+  // already covered.
+  const nextPeriod = useMemo(() => {
+    const today = gymTodayKey(timezone)
+    // `memberMemberships` is newest-first, so the LAST future period is the next one.
+    return (
+      memberMemberships.filter((m) => gymDayKey(m.startDate, timezone) > today).at(-1) ?? null
+    )
+  }, [memberMemberships, timezone])
 
   const memberWeightRecords = useMemo(
     () => (weightRecords.items || []).filter((r) => r && r.memberId === id),
@@ -1121,6 +1134,14 @@ return (
                   <span>Expires</span>
                   <span className="font-semibold">{expiry ? formatDate(expiry) : '—'}</span>
                 </div>
+                {nextPeriod && (
+                  <div className="mt-1 flex items-center justify-between text-sm">
+                    <span>Next period</span>
+                    <span className="font-semibold">
+                      Starts {formatDate(nextPeriod.startDate)}
+                    </span>
+                  </div>
+                )}
                 {ledger && canFinanceView && (ledger.totals.billed > 0 || ledger.periods.length > 0) && (
                   <>
                     <div className="mt-1 flex items-center justify-between text-sm">

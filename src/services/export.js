@@ -1,4 +1,5 @@
 import { formatDate } from '@/utils/formatters'
+import { gymTodayKey } from '@/utils/gymTime'
 
 /**
  * Spreadsheet formula injection (OWASP CSV Injection).
@@ -48,7 +49,7 @@ export function downloadCsv(filename, rows) {
   return true
 }
 
-export function exportMembersToCsv(members, _settings) {
+export function exportMembersToCsv(members, settings) {
   const rows = members.map((m) => ({
     Name: m.name,
     Email: m.email || '',
@@ -59,7 +60,9 @@ export function exportMembersToCsv(members, _settings) {
     JoinDate: formatDate(m.joinDate),
     Notes: m.notes || '',
   }))
-  return downloadCsv(`members-${new Date().toISOString().slice(0, 10)}.csv`, rows)
+  // The gym's day, not the exporting device's: a file made at 00:30 in Kathmandu
+  // from a laptop still on UTC was dated yesterday.
+  return downloadCsv(`members-${gymTodayKey(settings?.timezone)}.csv`, rows)
 }
 
 /**
@@ -71,13 +74,12 @@ export function exportMembersToCsv(members, _settings) {
  * the export is "everything as of today", which keeps the existing buttons
  * unchanged.
  */
-export function exportFileName(kind, from, to) {
-  const stamp =
-    from && to ? `${from}_to_${to}` : new Date().toISOString().slice(0, 10)
+export function exportFileName(kind, from, to, timezone) {
+  const stamp = from && to ? `${from}_to_${to}` : gymTodayKey(timezone)
   return `${kind}-${stamp}.csv`
 }
 
-export function exportPaymentsToCsv(payments, _settings, options = {}) {
+export function exportPaymentsToCsv(payments, settings, options = {}) {
   const rows = payments.map((p) => ({
     Member: p.memberName || p.memberId || '',
     Amount: p.amount,
@@ -86,7 +88,7 @@ export function exportPaymentsToCsv(payments, _settings, options = {}) {
     Date: formatDate(p.date),
     Note: p.note || '',
   }))
-  return downloadCsv(exportFileName('payments', options.from, options.to), rows)
+  return downloadCsv(exportFileName('payments', options.from, options.to, settings?.timezone), rows)
 }
 
 export function exportExpensesToCsv(expenses, options = {}) {
@@ -97,7 +99,7 @@ export function exportExpensesToCsv(expenses, options = {}) {
     Date: formatDate(e.date),
     Note: e.note || '',
   }))
-  return downloadCsv(exportFileName('expenses', options.from, options.to), rows)
+  return downloadCsv(exportFileName('expenses', options.from, options.to, options.timezone), rows)
 }
 
 /**
@@ -123,9 +125,9 @@ export function duesExportRows(rows = []) {
   }))
 }
 
-export function exportDuesToCsv(rows, _settings, options = {}) {
+export function exportDuesToCsv(rows, settings, options = {}) {
   return downloadCsv(
-    exportFileName('dues', options.from, options.to),
+    exportFileName('dues', options.from, options.to, options.timezone || settings?.timezone),
     duesExportRows(rows)
   )
 }

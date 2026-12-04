@@ -17,10 +17,11 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { TableSkeleton } from '@/components/ui/Skeleton'
 import { formatCurrency, formatDate } from '@/utils/formatters'
+import { gymTodayKey } from '@/utils/gymTime'
 
 export default function Trainers() {
   const { can } = useAuth()
-  const { settings } = useSettings()
+  const { settings, timezone } = useSettings()
   const toast = useToast()
 
   const { items: trainers, loading, error, reload } = useCollection('trainers')
@@ -179,7 +180,7 @@ export default function Trainers() {
         <CSVExportButton
           onExport={() =>
             downloadCsv(
-              `trainers-${new Date().toISOString().slice(0, 10)}.csv`,
+              `trainers-${gymTodayKey(timezone)}.csv`,
               trainers.map((t) => ({
                 Name: t.name,
                 Email: t.email,

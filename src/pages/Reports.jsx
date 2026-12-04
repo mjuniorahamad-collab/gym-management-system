@@ -182,7 +182,7 @@ export default function Reports() {
             />
             <CSVExportButton
               label="Expenses CSV"
-              onExport={() => exportExpensesToCsv(expenses.items)}
+              onExport={() => exportExpensesToCsv(expenses.items, { timezone: tz })}
             />
           </>
         }
@@ -264,7 +264,7 @@ export default function Reports() {
           />
           <CSVExportButton
             label="Expenses in range"
-            onExport={() => exportExpensesToCsv(expensesInRange, range)}
+            onExport={() => exportExpensesToCsv(expensesInRange, { ...range, timezone: tz })}
           />
           <p className="text-xs text-slate-400 dark:text-slate-500">
             Opens in Excel or Google Sheets. No GST columns — the app does not issue tax invoices.

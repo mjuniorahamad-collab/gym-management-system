@@ -64,6 +64,16 @@ export default function Payments() {
 
   const memberMap = useMemo(() => Object.fromEntries(members.map((m) => [m.id, m])), [members])
   const planMap = useMemo(() => Object.fromEntries(plans.map((p) => [p.id, p])), [plans])
+  // A payment allocated to a membership period has no planId of its own; the
+  // period already snapshotted which plan it was, so the PLAN column can show
+  // it instead of a dash for every period-allocated payment.
+  const membershipPlanName = useMemo(
+    () =>
+      Object.fromEntries(
+        memberships.map((m) => [m.id, m.planName || planMap[m.planId]?.name || ''])
+      ),
+    [memberships, planMap]
+  )
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -207,7 +217,7 @@ export default function Payments() {
                           {p.memberName || member?.name || 'Unknown'}
                         </td>
                         <td className="td hidden md:table-cell" data-label="Plan">
-                          {plan?.name || '—'}
+                          {plan?.name || membershipPlanName[p.membershipId] || '—'}
                         </td>
                         <td className="td font-semibold text-emerald-600" data-label="Amount">
                           {formatCurrency(p.amount, settings.currency)}
