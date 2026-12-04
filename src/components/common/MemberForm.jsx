@@ -61,7 +61,20 @@ const EMPTY = {
   joinDate: '',
 }
 
-export function MemberForm({ open, onClose, initial, plans, submitting, onSubmit }) {
+export function MemberForm({
+  open,
+  onClose,
+  initial,
+  plans,
+  submitting,
+  onSubmit,
+  // The lead conversion reuses this form to create a MEMBER, not to edit one;
+  // without these the dialog said "Edit Member" / "Save changes" while it was
+  // creating a brand-new record.
+  title,
+  subtitle,
+  submitLabel,
+}) {
   const {
     register,
     handleSubmit,
@@ -88,15 +101,17 @@ export function MemberForm({ open, onClose, initial, plans, submitting, onSubmit
       open={open}
       onClose={onClose}
       size="lg"
-      title={initial ? 'Edit Member' : 'Add Member'}
-      subtitle={initial ? `Update ${initial.name}'s profile` : 'Register a new member'}
+      title={title || (initial ? 'Edit Member' : 'Add Member')}
+      subtitle={
+        subtitle || (initial ? `Update ${initial.name}'s profile` : 'Register a new member')
+      }
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
           <Button type="submit" form="member-form" loading={submitting}>
-            {initial ? 'Save changes' : 'Add member'}
+            {submitLabel || (initial ? 'Save changes' : 'Add member')}
           </Button>
         </>
       }

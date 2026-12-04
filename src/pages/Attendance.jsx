@@ -244,6 +244,12 @@ export default function Attendance() {
                 )
               })}
             </div>
+            {!search.trim() && members.length > 8 && (
+              <p className="text-xs text-slate-400 dark:text-slate-500">
+                Showing the first 8 of {members.length} members — search by name, phone or member
+                number to find anyone else.
+              </p>
+            )}
           </CardBody>
         </Card>
 

@@ -317,7 +317,7 @@ export default function Members() {
     <div>
       <PageHeader
         title="Members"
-        subtitle={`${members.length} shown`}
+        subtitle={`${visibleMembers.length} shown${hasMore ? ' · more available' : ''}`}
         actions={
           <>
             {canWrite && (

@@ -15,7 +15,8 @@ export function MigrationBanner({ pendingMembers = 0 }) {
       <DatabaseBackup size={18} className="shrink-0" />
       <p className="min-w-0 flex-1">
         <span className="font-semibold">Financial data cleanup recommended.</span>{' '}
-        {pendingMembers} member{pendingMembers === 1 ? '' : 's'} have earlier membership periods that
+        {pendingMembers} member{pendingMembers === 1 ? '' : 's'}{' '}
+        {pendingMembers === 1 ? 'has' : 'have'} earlier membership periods that
         predate digital records. Dues are already calculated correctly, but you can materialize
         those periods into membership history for complete records.
       </p>
