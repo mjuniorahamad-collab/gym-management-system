@@ -41,3 +41,10 @@ export function memberDisplayStatus({ member, memberships, freezes = [], timezon
 
   return projection.status ?? member.status ?? null
 }
+
+/** How many of `members` are active by that same derivation. */
+export function countActiveMembers({ members = [], memberships, freezes = [], timezone } = {}) {
+  return members.filter(
+    (member) => memberDisplayStatus({ member, memberships, freezes, timezone }) === 'active'
+  ).length
+}

@@ -68,6 +68,9 @@ describe('Reports loading gate', () => {
       expenses: [],
       attendance: [],
       membershipPlans: PLANS,
+      // Subscribed to by the page to derive the active-member count.
+      memberships: [],
+      membershipFreezes: [],
     }
     pending = new Set()
     Object.keys(listeners).forEach((k) => delete listeners[k])

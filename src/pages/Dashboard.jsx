@@ -56,6 +56,7 @@ import {
 } from '@/utils/gymTime'
 import { getCurrentMembershipExpiry, getDaysRemaining, getExpiryBucket, matchesExpiryFilter } from '@/utils/membership'
 import { computeMemberFinanceRollups } from '@/utils/dues'
+import { countActiveMembers } from '@/utils/memberStatus'
 import { buildAtRiskMembers } from '@/utils/churnRisk'
 import { countFollowUps } from '@/utils/leads'
 
@@ -225,7 +226,16 @@ export default function Dashboard() {
   }, [expiringRows, expiryFilter])
 
   const stats = useMemo(() => {
-    const activeMembers = members.items.filter((m) => m.status === 'active')
+    // Derived from the membership periods, like every other screen: the stored
+    // `status` field is a server projection that is not deployed, so it is
+    // missing on newer members and stale after a renewal. Reading it here made
+    // "Active members" show 0 for a gym full of current memberships.
+    const activeMembers = countActiveMembers({
+      members: members.items,
+      memberships: memberships.items,
+      freezes: freezes.items,
+      timezone,
+    })
     const now = new Date()
     // Billing month and "today" both resolved in the gym's timezone: a payment
     // taken at 00:30 IST on 1 April is March revenue to a device set to UTC, and
@@ -247,12 +257,20 @@ export default function Dashboard() {
 
     return {
       totalMembers: members.items.length,
-      activeMembers: activeMembers.length,
+      activeMembers,
       monthlyIncome,
       monthlyExpense,
       todayCheckIns,
     }
-  }, [members.items, payments.items, expenses.items, attendance.items, timezone])
+  }, [
+    members.items,
+    memberships.items,
+    freezes.items,
+    payments.items,
+    expenses.items,
+    attendance.items,
+    timezone,
+  ])
 
   const series = useMemo(() => {
     const months = gymLastNMonthKeys(6, timezone)

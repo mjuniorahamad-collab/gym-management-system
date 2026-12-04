@@ -7,7 +7,7 @@
  * is older than the period that was just written.
  */
 import { describe, expect, it } from 'vitest'
-import { memberDisplayStatus } from '@/utils/memberStatus'
+import { countActiveMembers, memberDisplayStatus } from '@/utils/memberStatus'
 
 const TODAY = '2026-06-15'
 const TIMEZONE = 'Asia/Kathmandu'
@@ -67,11 +67,28 @@ describe('the periods win over a stale stored status', () => {
   it('counts a freeze-extended expiry as still current', () => {
     const frozen = [period({ expiryDate: '2026-06-10' })]
     const freezes = [
-      { id: 'f1', memberId: 'm1', periodId: 'p1', startDate: '2026-06-01', expiryDate: '2026-06-20' },
+      {
+        id: 'f1',
+        memberId: 'm1',
+        periodId: 'p1',
+        startDate: '2026-06-01',
+        expiryDate: '2026-06-20',
+      },
     ]
 
     expect(statusFor({ id: 'm1' }, frozen)).toBe('expired')
     expect(statusFor({ id: 'm1' }, frozen, { freezes })).toBe('active')
+  })
+})
+
+describe('countActiveMembers', () => {
+  it('counts by the same derivation the badge shows, ignoring the stale cache', () => {
+    const members = [{ id: 'm1', status: 'expired' }, { id: 'm2' }, { id: 'm3' }]
+    const memberships = [
+      period(),
+      period({ id: 'p2', memberId: 'm2', startDate: '2026-01-01', expiryDate: '2026-03-01' }),
+    ]
+    expect(countActiveMembers({ members, memberships, timezone: TIMEZONE, today: TODAY })).toBe(1)
   })
 })
 

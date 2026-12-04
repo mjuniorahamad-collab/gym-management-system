@@ -252,11 +252,6 @@ describe('rangeTotals', () => {
     { id: 'e1', amount: 400, date: '2026-01-12' },
     { id: 'e2', amount: 900, date: '2025-01-12' }, // outside range
   ]
-  const members = [
-    { id: 'm1', status: 'active' },
-    { id: 'm2', status: 'active' },
-    { id: 'm3', status: 'expired' },
-  ]
 
   /**
    * Revenue and costs were all-time sums on a page whose charts covered six
@@ -264,15 +259,23 @@ describe('rangeTotals', () => {
    * scoped to the selected range.
    */
   it('scopes revenue and costs to the range instead of summing all time', () => {
-    const totals = rangeTotals({ payments, expenses, members }, range, KOLKATA)
+    const totals = rangeTotals({ payments, expenses, activeMembers: 2 }, range, KOLKATA)
     expect(totals.revenue).toBe(4500)
     expect(totals.costs).toBe(400)
     expect(totals.net).toBe(4100)
   })
 
   it('keeps active members as a current-state figure, not a range filter', () => {
-    const totals = rangeTotals({ payments, expenses, members }, range, KOLKATA)
-    expect(totals.active).toBe(2)
+    // Same member count for both a one-month and a one-year range: `active` is
+    // today's figure and must not be recomputed from the range.
+    const narrow = rangeTotals({ payments, expenses, activeMembers: 2 }, range, KOLKATA)
+    const wide = rangeTotals(
+      { payments, expenses, activeMembers: 2 },
+      { from: '2025-01-01', to: '2026-12-31' },
+      KOLKATA
+    )
+    expect(narrow.active).toBe(2)
+    expect(wide.active).toBe(2)
   })
 })
 

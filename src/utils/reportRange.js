@@ -143,12 +143,16 @@ function sumInRange(items, range, timezone) {
  * covered six months, so the "Total revenue" tile and the cash-flow chart could
  * not be reconciled by the owner. Both are now range-scoped, and `net` is
  * derived from them rather than from a separately filtered "this month" slice.
+ *
+ * `active` is a current-state figure, not a range filter, so the caller passes
+ * the count already derived from the membership periods (countActiveMembers).
+ * The stored `member.status` field is a projection this project does not run,
+ * so counting it reports 0 for a gym full of current memberships.
  */
-export function rangeTotals({ payments, expenses, members }, range, timezone) {
+export function rangeTotals({ payments, expenses, activeMembers = 0 }, range, timezone) {
   const revenue = sumInRange(payments, range, timezone)
   const costs = sumInRange(expenses, range, timezone)
-  const active = members.filter((m) => m?.status === 'active').length
-  return { revenue, costs, net: revenue - costs, active }
+  return { revenue, costs, net: revenue - costs, active: activeMembers }
 }
 
 /** Expenses grouped by category within the range, largest first. */
