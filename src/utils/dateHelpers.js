@@ -69,7 +69,20 @@ export function daysUntil(dateInput) {
   return Math.ceil((startOfDay(d).getTime() - start.getTime()) / 86400000)
 }
 
-export function toDateInputValue(dateInput = new Date()) {
+/**
+ * Value for an `<input type="date">`.
+ *
+ * The argument's absence and its "empty" values mean different things and must
+ * not collapse into one: form defaults call it with no argument to get today,
+ * while an existing record with no date passes `undefined`/`null`/`''` and must
+ * stay blank. A default parameter made both cases today, so opening a member
+ * with no date of birth and saving silently wrote today's date as the DOB.
+ * Only a genuinely omitted argument (nothing between the parentheses) dates
+ * today; an explicit empty value returns an empty string.
+ */
+export function toDateInputValue(dateInput) {
+  if (arguments.length === 0) dateInput = new Date()
+  if (!dateInput) return ''
   const d = dateInput instanceof Date ? dateInput : new Date(dateInput)
   if (Number.isNaN(d.getTime())) return ''
   const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000)

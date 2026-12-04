@@ -370,7 +370,9 @@ function parseDate(value) {
   const d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? /* @__PURE__ */ new Date(`${s}T12:00:00`) : new Date(s);
   return Number.isNaN(d.getTime()) ? null : d;
 }
-function toDateInputValue(dateInput = /* @__PURE__ */ new Date()) {
+function toDateInputValue(dateInput) {
+  if (arguments.length === 0) dateInput = /* @__PURE__ */ new Date();
+  if (!dateInput) return "";
   const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
   if (Number.isNaN(d.getTime())) return "";
   const local = new Date(d.getTime() - d.getTimezoneOffset() * 6e4);
