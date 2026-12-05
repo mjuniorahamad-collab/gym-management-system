@@ -4,11 +4,11 @@ import { CountUp } from '@/motion/CountUp'
 import { EASE_OUT } from '@/motion/presets'
 
 /**
- * Tone is a tinted square, not a saturated gradient: on the carbon surface a
+ * Tone is a tinted square, not a saturated gradient: on the graphite surface a
  * filled gradient tile competes with the figure, and the figure is the point.
  */
 const TONES = {
-  indigo: 'bg-[#c6e451]/12 text-[#67800f] dark:text-[#c6e451] ring-[#c6e451]/25',
+  indigo: 'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 ring-indigo-500/25',
   emerald: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 ring-emerald-500/25',
   amber: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 ring-amber-500/25',
   sky: 'bg-sky-500/12 text-sky-700 dark:text-sky-300 ring-sky-500/25',
@@ -31,6 +31,7 @@ export function StatCard({
   sub,
   loading,
   delay = 0,
+  goldAccent = false,
 }) {
   const reduce = useReducedMotion()
 
@@ -42,17 +43,28 @@ export function StatCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: EASE_OUT, delay: reduce ? 0 : delay }}
       whileHover={reduce ? undefined : { y: -3 }}
-      className="card group relative overflow-hidden p-3.5 transition-colors duration-200 hover:border-[#c6e451]/25 sm:p-5"
+      className="card group relative overflow-hidden p-3.5 transition-colors duration-200 hover:border-indigo-500/25 sm:p-5"
     >
       <div className="relative flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="line-clamp-2 min-h-[2.4em] text-[10px] font-semibold uppercase leading-snug tracking-[0.16em] text-slate-500 dark:text-slate-400 sm:min-h-0 sm:line-clamp-1">
             {title}
+            {goldAccent && (
+              <span
+                aria-hidden="true"
+                className="ml-1.5 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-gold dark:bg-gold-light"
+              />
+            )}
           </p>
           {loading ? (
             <div className="mt-2 h-6 w-16 animate-pulse rounded bg-slate-200 dark:bg-slate-800 sm:h-8 sm:w-24" />
           ) : (
-            <p className="mt-1.5 truncate font-display text-2xl font-extrabold tracking-[-0.03em] tabular-nums text-slate-900 dark:text-white sm:text-[32px]">
+            <p
+              className={clsx(
+                'mt-1.5 truncate font-display text-2xl font-extrabold tracking-[-0.03em] tabular-nums text-slate-900 dark:text-white sm:text-[32px]',
+                goldAccent && 'border-b-2 border-gold/35 pb-0.5 dark:border-gold-light/30'
+              )}
+            >
               {countValue !== undefined ? (
                 <CountUp value={countValue} format={formatValue} duration={1} delay={delay + 0.1} />
               ) : (

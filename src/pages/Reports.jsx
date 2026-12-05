@@ -382,7 +382,7 @@ export default function Reports() {
                   </div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#b7e03a] to-[#6ee7a8]"
+                      className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-700"
                       style={{ width: `${(item.value / maxPlanValue) * 100}%` } }
                     />
                   </div>

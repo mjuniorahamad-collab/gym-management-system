@@ -604,7 +604,7 @@ return (
             {/* Identity band. The page opens on a face, a name and a status, so a
                 staff member reads the right person at a glance instead of scanning
                 a row of text. Kept to tints and one hairline, not a hero image. */}
-            <div className="bg-gradient-to-br from-indigo-50 via-white to-emerald-50/70 px-4 pb-4 pt-4 dark:from-indigo-500/10 dark:via-slate-900 dark:to-emerald-500/5 sm:px-5 sm:pb-5 sm:pt-5">
+            <div className="bg-gradient-to-br from-indigo-50 via-white to-[#f6ecd0]/70 px-4 pb-4 pt-4 dark:from-indigo-500/10 dark:via-slate-900 dark:to-[#c9a227]/5 sm:px-5 sm:pb-5 sm:pt-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                 <div className="flex items-center gap-4">
                   <div className="rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-900/5 dark:bg-slate-900 dark:ring-white/10">
@@ -1122,11 +1122,11 @@ return (
           <Card>
             <CardHeader title="Membership summary" />
             <CardBody className="space-y-4">
-              <div className="rounded-xl bg-gradient-to-br from-[#d6ee74] to-[#6ee7a8] p-5 text-[#0a0c0a]">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#0a0c0a]/60">Plan</p>
+              <div className="rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 p-5 text-white">
+                <p className="text-xs font-semibold uppercase tracking-wide text-white/60">Plan</p>
                 <p className="mt-1 text-xl font-bold">{plan?.name || 'No active plan'}</p>
                 {plan && (
-                  <p className="mt-2 text-sm text-[#0a0c0a]/75">
+                  <p className="mt-2 text-sm text-white/75">
                     {formatCurrency(plan.price, settings.currency)} · {plan.durationDays} days
                   </p>
                 )}

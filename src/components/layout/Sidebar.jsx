@@ -78,7 +78,7 @@ function NavLinkItem({ item, onNavigate, reduce }) {
       className={({ isActive }) =>
         clsx(
           'group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-semibold tracking-tight',
-          isActive ? 'text-[#0a0c0a]' : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
+          isActive ? 'text-white' : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
         )
       }
     >
@@ -89,7 +89,7 @@ function NavLinkItem({ item, onNavigate, reduce }) {
           {isActive && (
             <motion.span
               layoutId="sidebar-active-pill"
-              className="absolute inset-0 rounded-lg bg-[#c6e451] shadow-[0_10px_24px_-12px_rgba(198,228,81,0.75)]"
+              className="absolute inset-0 rounded-lg bg-indigo-500 shadow-[0_10px_24px_-12px_rgba(99,102,241,0.75)]"
               transition={reduce ? { duration: 0 } : springSnappy}
             />
           )}
@@ -106,9 +106,9 @@ function NavLinkItem({ item, onNavigate, reduce }) {
 }
 
 /**
- * The sidebar is the app's chassis: near-black carbon that stays dark in both
- * themes, with the acid-lime pill as the only saturated colour on screen. The
- * pill is the product's signature, so it is used once here and once per page.
+ * The sidebar is the app's chassis: near-black graphite that stays dark in both
+ * themes, with the indigo pill as the only saturated colour on screen. The pill
+ * is the product's signature, so it is used once here and once per page.
  */
 export function Sidebar() {
   const { sidebarOpen, setSidebarOpen } = useLayout()
@@ -143,15 +143,15 @@ export function Sidebar() {
       </AnimatePresence>
       <aside
         className={clsx(
-          'fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden border-r border-white/[0.06] bg-[#080a09] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]',
+          'fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden border-r border-white/[0.06] bg-[#0b0c0f] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]',
           'lg:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(70%_100%_at_15%_0%,rgba(198,228,81,0.16),transparent_72%)]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(70%_100%_at_15%_0%,rgba(99,102,241,0.18),transparent_72%)]" />
         <div className="relative flex items-center justify-between gap-2 border-b border-white/[0.06] px-4 py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#c6e451] text-[#0a0c0a]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500 text-white">
               <Dumbbell size={18} strokeWidth={2.6} />
             </div>
             <div className="min-w-0 leading-tight">
@@ -194,7 +194,7 @@ export function Sidebar() {
 
         <div className="relative border-t border-white/[0.06] p-3">
           <div className="mb-2 flex items-center gap-2.5 rounded-lg border border-white/[0.06] bg-white/[0.03] px-2.5 py-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#c6e451]/15 text-[11px] font-bold text-[#c6e451]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-gold/15 text-[11px] font-bold text-gold-light">
               {initials(profile?.name || '?')}
             </div>
             <div className="min-w-0 leading-tight">

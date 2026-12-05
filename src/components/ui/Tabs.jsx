@@ -25,7 +25,7 @@ export function Tabs({ tabs, active, onChange, label = 'Sections' }) {
           className={clsx(
             'relative rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
             active === tab.key
-              ? 'text-slate-900 dark:text-[#c6e451]'
+              ? 'text-slate-900 dark:text-indigo-300'
               : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
           )}
         >

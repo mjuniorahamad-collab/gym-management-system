@@ -409,10 +409,13 @@ export default function Dashboard() {
         }
       />
 
-      <section className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0d0b] p-5 text-white sm:p-8">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(75%_120%_at_88%_-20%,rgba(198,228,81,0.2),transparent_62%)]" />
+      <section className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[linear-gradient(160deg,#1d1b45_0%,#141334_42%,#0b0b18_100%)] p-5 text-white sm:p-8">
+        {/* The one gold detail in the page's headline surface: a hairline rule,
+            not a fill, so it reads as trim rather than a second accent. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(75%_120%_at_88%_-20%,rgba(99,102,241,0.28),transparent_62%)]" />
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(120%_100%_at_100%_0%,#000_10%,transparent_72%)]" />
-        <div className="pointer-events-none absolute -bottom-24 right-1/3 h-56 w-56 rounded-full bg-[#c6e451]/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 right-1/3 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl" />
         <motion.div
           initial="hidden"
           animate="show"
@@ -421,10 +424,10 @@ export default function Dashboard() {
         >
           <div className="min-w-0">
             <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#c6e451]/30 bg-[#c6e451]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#c6e451]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-indigo-300/30 bg-indigo-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-200">
                 <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#c6e451] opacity-70" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#c6e451]" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-300 opacity-70" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-indigo-300" />
                 </span>
                 Live
               </span>
@@ -448,7 +451,7 @@ export default function Dashboard() {
             className="grid w-full grid-cols-3 gap-2 sm:gap-2.5 lg:w-auto"
           >
             <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-3 sm:min-w-[8.5rem]">
-              <div className="flex items-center gap-1.5 text-slate-500">
+              <div className="flex items-center gap-1.5 text-slate-400">
                 <ClipboardCheck size={12} />
                 <p className="text-[9px] font-semibold uppercase tracking-[0.16em] sm:text-[10px]">
                   Check-ins
@@ -459,7 +462,7 @@ export default function Dashboard() {
               </p>
             </div>
             <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-3 sm:min-w-[8.5rem]">
-              <div className="flex items-center gap-1.5 text-slate-500">
+              <div className="flex items-center gap-1.5 text-slate-400">
                 <Users size={12} />
                 <p className="text-[9px] font-semibold uppercase tracking-[0.16em] sm:text-[10px]">
                   Members
@@ -470,14 +473,14 @@ export default function Dashboard() {
               </p>
             </div>
             {canFinance && (
-              <div className="rounded-xl border border-[#c6e451]/20 bg-[#c6e451]/[0.07] px-3 py-3 sm:min-w-[8.5rem]">
-                <div className="flex items-center gap-1.5 text-[#c6e451]/70">
+              <div className="rounded-xl border border-indigo-300/20 bg-indigo-400/[0.08] px-3 py-3 sm:min-w-[8.5rem]">
+                <div className="flex items-center gap-1.5 text-indigo-200/80">
                   <Wallet size={12} />
                   <p className="text-[9px] font-semibold uppercase tracking-[0.16em] sm:text-[10px]">
                     Due
                   </p>
                 </div>
-                <p className="mt-1.5 truncate font-display text-2xl font-extrabold tabular-nums text-[#c6e451] sm:text-3xl">
+                <p className="mt-1.5 truncate font-display text-2xl font-extrabold tabular-nums text-indigo-200 sm:text-3xl">
                   <CountUp
                     value={dues.totalDue}
                     format={(v) => formatCurrency(v, settings.currency)}
@@ -544,6 +547,7 @@ export default function Dashboard() {
             formatValue={(v) => formatCurrency(v, settings.currency)}
             icon={CreditCard}
             tone="sky"
+            goldAccent
             delay={0.12}
           />
         )}

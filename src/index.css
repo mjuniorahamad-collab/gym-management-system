@@ -143,7 +143,7 @@
   display: flex;
   align-items: center;
   padding: 14px 18px;
-  background: linear-gradient(135deg, #4f46e5 0%, #10b981 100%);
+  background: linear-gradient(135deg, #4f46e5 0%, #c9a227 100%);
 }
 
 .membership-card-body {
@@ -367,7 +367,7 @@ body {
     display: flex;
     flex-direction: column;
     padding: 0.875rem 1rem;
-    border-top: 1px solid #eef0e6;
+    border-top: 1px solid #f1efe9;
   }
 
   /* The row's identity goes first in the card even when the table puts a date
@@ -408,11 +408,11 @@ body {
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: #8b9185;
+    color: #7c776f;
     text-align: left;
   }
   .dark .table-stack td[data-label]::before {
-    color: #767c70;
+    color: #8e8b84;
   }
   .table-stack td[data-label] > * {
     min-width: 0;
@@ -426,7 +426,7 @@ body {
   .table-stack td[data-actions] {
     margin-top: 0.75rem;
     padding-top: 0.75rem;
-    border-top: 1px dashed #e1e2d8;
+    border-top: 1px dashed #e8e4db;
   }
   .dark .table-stack td[data-actions] {
     border-color: rgba(255, 255, 255, 0.08);
@@ -461,7 +461,7 @@ body {
 }
 
 /* ---------------------------------------------------------------
-   Visual refresh — "Ink & Indigo"
+   Visual refresh — "Ink & Brass" (indigo brand, warm neutrals, gold detail)
    Layered so Tailwind utilities still win: these refine the shared
    primitives (.card/.btn/.input/.badge/table cells) without touching the
    print and membership-card rules above.
@@ -469,10 +469,10 @@ body {
 
 @layer base {
   body {
-    background-color: #f4f3ee;
+    background-color: #faf9f6;
     background-image:
-      radial-gradient(64rem 40rem at 100% -10%, rgba(120, 158, 20, 0.12), transparent 62%),
-      radial-gradient(48rem 34rem at -10% 0%, rgba(190, 228, 85, 0.1), transparent 58%);
+      radial-gradient(64rem 40rem at 100% -10%, rgba(79, 70, 229, 0.08), transparent 62%),
+      radial-gradient(48rem 34rem at -10% 0%, rgba(201, 162, 39, 0.07), transparent 58%);
     /* No `background-attachment: fixed`: it forces a separate composited
        layer that costs a repaint on scroll (and is janky on mobile), and some
        capture paths rasterise that layer as a solid black sheet. Scrolling
@@ -482,10 +482,10 @@ body {
   }
 
   html.dark body {
-    background-color: #070908;
+    background-color: #0b0c0f;
     background-image:
-      radial-gradient(64rem 40rem at 100% -10%, rgba(190, 228, 85, 0.09), transparent 62%),
-      radial-gradient(48rem 34rem at -10% 0%, rgba(190, 228, 85, 0.05), transparent 58%);
+      radial-gradient(64rem 40rem at 100% -10%, rgba(99, 102, 241, 0.10), transparent 62%),
+      radial-gradient(48rem 34rem at -10% 0%, rgba(232, 199, 102, 0.05), transparent 58%);
   }
 
   h1,
@@ -510,23 +510,23 @@ body {
     background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(190 228 85 / 0.45);
+    background-color: rgb(99 102 241 / 0.5);
   }
 }
 
 @layer components {
   .card {
     border-radius: 1rem;
-    border-color: rgba(18, 24, 16, 0.09);
-    background-color: #fffefb;
+    border-color: rgba(18, 19, 22, 0.08);
+    background-color: #ffffff;
     box-shadow:
-      0 1px 2px rgba(18, 24, 16, 0.04),
-      0 16px 34px -26px rgba(18, 24, 16, 0.4);
+      0 1px 2px rgba(18, 19, 22, 0.04),
+      0 16px 34px -26px rgba(18, 19, 22, 0.35);
   }
 
   .dark .card {
     border-color: rgba(255, 255, 255, 0.07);
-    background-color: #0e1210;
+    background-color: #141519;
     background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.022), transparent 55%);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.04),
@@ -548,45 +548,45 @@ body {
     transform: scale(0.98);
   }
   .btn-primary {
-    background-image: linear-gradient(180deg, #cdf468, #b7e03a);
-    color: #0a0c0a;
+    background-image: linear-gradient(180deg, #6366f1, #4f46e5);
+    color: #ffffff;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.35),
-      0 10px 24px -14px rgb(163 205 40 / 0.9);
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 10px 24px -14px rgb(79 70 229 / 0.75);
   }
   .btn-primary:hover {
-    background-image: linear-gradient(180deg, #d9ff7a, #c6ec4f);
+    background-image: linear-gradient(180deg, #7578f5, #5b54ea);
   }
   .btn-secondary {
-    background-color: rgb(240 241 233);
-    color: #26301a;
+    background-color: rgb(244 242 236);
+    color: #1e1b4b;
   }
   .dark .btn-secondary {
     background-color: rgb(255 255 255 / 0.06);
-    color: #e9eddf;
+    color: #eef2ff;
   }
   .btn-outline {
-    border-color: rgba(18, 24, 16, 0.14);
+    border-color: rgba(18, 19, 22, 0.14);
     background-color: rgb(255 255 255 / 0.7);
   }
   .btn-outline:hover {
-    border-color: rgba(120, 158, 20, 0.45);
+    border-color: rgba(79, 70, 229, 0.45);
   }
   .dark .btn-outline {
     border-color: rgb(255 255 255 / 0.12);
     background-color: rgb(255 255 255 / 0.02);
   }
   .dark .btn-outline:hover {
-    border-color: rgba(190, 228, 85, 0.35);
+    border-color: rgba(165, 180, 252, 0.35);
     background-color: rgb(255 255 255 / 0.04);
   }
 
   .input {
     border-radius: 0.625rem;
-    border-color: rgba(18, 24, 16, 0.12);
+    border-color: rgba(18, 19, 22, 0.12);
     padding-top: 0.625rem;
     padding-bottom: 0.625rem;
-    box-shadow: inset 0 1px 2px rgb(18 24 16 / 0.04);
+    box-shadow: inset 0 1px 2px rgb(18 19 22 / 0.04);
     transition:
       border-color 0.15s ease,
       box-shadow 0.15s ease,
@@ -594,8 +594,8 @@ body {
   }
   .input:focus,
   .input:focus-visible {
-    border-color: #a8cc33;
-    box-shadow: 0 0 0 4px rgb(190 228 85 / 0.16);
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px rgb(99 102 241 / 0.18);
   }
   .dark .input {
     border-color: rgb(255 255 255 / 0.1);
@@ -603,7 +603,7 @@ body {
   }
   .dark .input:focus,
   .dark .input:focus-visible {
-    border-color: rgba(190, 228, 85, 0.6);
+    border-color: rgba(129, 140, 248, 0.7);
   }
 
   .badge {
@@ -621,11 +621,11 @@ body {
 
   .avatar {
     box-shadow:
-      0 0 0 2px rgb(255 254 251 / 0.9),
-      0 1px 2px rgb(18 24 16 / 0.14);
+      0 0 0 2px rgb(255 255 255 / 0.9),
+      0 1px 2px rgb(18 19 22 / 0.14);
   }
   .dark .avatar {
-    box-shadow: 0 0 0 2px rgb(14 18 16 / 0.9);
+    box-shadow: 0 0 0 2px rgb(20 21 25 / 0.9);
   }
 }
 
@@ -655,7 +655,7 @@ body {
    every data table that already uses the shared `.table-stack` shell. */
 @layer components {
   .table-stack thead {
-    background-color: rgb(244 244 236 / 0.9);
+    background-color: rgb(244 242 236 / 0.9);
   }
   .dark .table-stack thead {
     background-color: rgb(255 255 255 / 0.025);
@@ -664,10 +664,10 @@ body {
     transition: background-color 0.15s ease;
   }
   .table-stack tbody tr:hover {
-    background-color: rgb(120 158 20 / 0.05);
+    background-color: rgb(79 70 229 / 0.045);
   }
   .dark .table-stack tbody tr:hover {
-    background-color: rgb(190 228 85 / 0.045);
+    background-color: rgb(165 180 252 / 0.05);
   }
 }
 

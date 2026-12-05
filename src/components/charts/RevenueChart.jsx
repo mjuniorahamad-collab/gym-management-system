@@ -27,8 +27,8 @@ export function RevenueChart({ data }) {
         <AreaChart data={data} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="income" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#b7e03a" stopOpacity={0.3} />
-              <stop offset="100%" stopColor="#b7e03a" stopOpacity={0} />
+              <stop offset="0%" stopColor="#6366f1" stopOpacity={0.3} />
+              <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
             </linearGradient>
             <linearGradient id="expense" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#ff6b5e" stopOpacity={0.22} />
@@ -56,14 +56,14 @@ export function RevenueChart({ data }) {
           />
           <Tooltip
             formatter={(value, name) => [formatCurrency(value), name]}
-            cursor={{ stroke: '#b7e03a', strokeWidth: 1, strokeDasharray: '3 4', strokeOpacity: 0.4 }}
+            cursor={{ stroke: '#6366f1', strokeWidth: 1, strokeDasharray: '3 4', strokeOpacity: 0.4 }}
             {...tooltipStyle}
           />
           <Area
             type="monotone"
             dataKey="income"
             name="Income"
-            stroke="#b7e03a"
+            stroke="#6366f1"
             strokeWidth={2.5}
             fill="url(#income)"
             activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }}
