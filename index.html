@@ -13,18 +13,20 @@
       name="description"
       content="Gym Management System — for members, attendance, payments, classes and analytics."
     />
-    <meta name="theme-color" content="#4f46e5" />
+    <meta name="theme-color" content="#080a09" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <script>
       ;(function () {
         try {
           var t = localStorage.getItem('himalye-theme')
-          var dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
+          // The app is designed dark-first ("Carbon & Acid"); light stays one
+          // toggle away, so an explicit choice is the only thing that opts out.
+          var dark = t ? t === 'dark' : true
           if (dark) document.documentElement.classList.add('dark')
         } catch (e) {
           /* ignore */

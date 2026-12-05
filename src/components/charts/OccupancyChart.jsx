@@ -26,7 +26,7 @@ export function OccupancyChart({ data }) {
           }}
         />
         <Legend wrapperStyle={{ fontSize: 12 }} />
-        <Bar dataKey="bookings" name="Bookings" fill="#6366f1" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="bookings" name="Bookings" fill="#b7e03a" radius={[4, 4, 0, 0]} />
         <Bar dataKey="capacity" name="Capacity" fill="#94a3b8" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>

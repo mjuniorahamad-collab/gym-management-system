@@ -1122,11 +1122,11 @@ return (
           <Card>
             <CardHeader title="Membership summary" />
             <CardBody className="space-y-4">
-              <div className="rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-600 p-5 text-white">
-                <p className="text-xs font-semibold uppercase tracking-wide text-white/70">Plan</p>
+              <div className="rounded-xl bg-gradient-to-br from-[#d6ee74] to-[#6ee7a8] p-5 text-[#0a0c0a]">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#0a0c0a]/60">Plan</p>
                 <p className="mt-1 text-xl font-bold">{plan?.name || 'No active plan'}</p>
                 {plan && (
-                  <p className="mt-2 text-sm text-white/85">
+                  <p className="mt-2 text-sm text-[#0a0c0a]/75">
                     {formatCurrency(plan.price, settings.currency)} · {plan.durationDays} days
                   </p>
                 )}

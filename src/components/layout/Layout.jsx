@@ -28,7 +28,7 @@ export function Layout() {
 
   return (
     <LayoutContext.Provider value={{ sidebarOpen, setSidebarOpen }}>
-      <div className="flex min-h-screen">
+      <div className="flex min-h-screen bg-[#f4f3ee] dark:bg-[#070908]">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
           <Topbar />
