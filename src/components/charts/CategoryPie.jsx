@@ -4,7 +4,7 @@ import { useTheme } from '@/hooks/useTheme'
 import { getTooltipThemeStyle } from './tooltipTheme'
 import { ChartFrame } from './ChartFrame'
 
-const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#3b82f6', '#ef4444', '#8b5cf6', '#14b8a6']
+const COLORS = ['#c6e451', '#6ee7a8', '#ffc24d', '#7dd3fc', '#ff6b5e', '#b9a6ff', '#14b8a6']
 
 export function CategoryPie({ data }) {
   const { theme } = useTheme()

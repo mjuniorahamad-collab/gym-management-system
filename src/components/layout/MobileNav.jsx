@@ -31,7 +31,7 @@ export function MobileNav() {
 
   return (
     <nav aria-label="Primary" className="fixed inset-x-2 bottom-0 z-30 pb-safe lg:hidden">
-      <div className="mx-auto flex max-w-lg items-stretch gap-1 rounded-2xl border border-slate-200/80 bg-white/90 p-1.5 shadow-[0_18px_40px_-20px_rgba(15,23,42,0.45)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/90">
+      <div className="mx-auto flex max-w-lg items-stretch gap-1 rounded-xl border border-slate-200/80 bg-white/95 p-1.5 shadow-[0_18px_40px_-20px_rgba(18,24,16,0.45)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#0b0f0d]/95">
         {items.map((item) => {
           const Icon = item.icon
           return (
@@ -41,9 +41,9 @@ export function MobileNav() {
               end={item.end}
               className={({ isActive }) =>
                 clsx(
-                  'flex min-h-[3rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-semibold tracking-tight transition-colors',
+                  'flex min-h-[3rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors',
                   isActive
-                    ? 'text-indigo-600 dark:text-indigo-300'
+                    ? 'text-[#67800f] dark:text-[#c6e451]'
                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 )
               }
@@ -51,13 +51,13 @@ export function MobileNav() {
               {({ isActive }) => (
                 <>
                   {isActive ? (
-                    // Shared element: the gradient tile travels between tabs.
+                    // Shared element: the lime tile travels between tabs.
                     <motion.span
                       layoutId="mobile-nav-active"
                       transition={reduce ? { duration: 0 } : springSnappy}
-                      className="flex h-8 w-11 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-glow"
+                      className="flex h-8 w-11 items-center justify-center rounded-lg bg-[#c6e451] text-[#0a0c0a] shadow-[0_10px_22px_-12px_rgba(198,228,81,0.9)]"
                     >
-                      <Icon size={18} />
+                      <Icon size={18} strokeWidth={2.4} />
                     </motion.span>
                   ) : (
                     <span className="flex h-8 w-11 items-center justify-center rounded-lg transition-colors">
@@ -73,7 +73,7 @@ export function MobileNav() {
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
-          className="flex min-h-[3rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-semibold tracking-tight text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+          className="flex min-h-[3rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
         >
           <span className="flex h-8 w-11 items-center justify-center">
             <Menu size={18} />

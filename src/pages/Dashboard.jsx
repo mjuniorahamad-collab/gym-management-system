@@ -409,67 +409,75 @@ export default function Dashboard() {
         }
       />
 
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#100e2b] p-5 text-white shadow-[0_40px_80px_-40px_rgba(49,46,129,0.95)] ring-1 ring-inset ring-white/10 sm:p-8">
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,#312e81_0%,#4f46e5_45%,#6d28d9_100%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:52px_52px] [mask-image:radial-gradient(120%_100%_at_100%_0%,#000_15%,transparent_72%)]" />
-        <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-white/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-emerald-300/25 blur-3xl" />
+      <section className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0d0b] p-5 text-white sm:p-8">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(75%_120%_at_88%_-20%,rgba(198,228,81,0.2),transparent_62%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(120%_100%_at_100%_0%,#000_10%,transparent_72%)]" />
+        <div className="pointer-events-none absolute -bottom-24 right-1/3 h-56 w-56 rounded-full bg-[#c6e451]/15 blur-3xl" />
         <motion.div
           initial="hidden"
           animate="show"
           variants={staggerContainer(0.07)}
-          className="relative flex flex-wrap items-end justify-between gap-4"
+          className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
         >
           <div className="min-w-0">
-            <motion.div variants={fadeUp} className="flex items-center gap-2.5">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-300" />
+            <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#c6e451]/30 bg-[#c6e451]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#c6e451]">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#c6e451] opacity-70" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#c6e451]" />
+                </span>
+                Live
               </span>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/75">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">
                 {gymDateLabel}
               </p>
             </motion.div>
             <motion.h2
               variants={fadeUp}
-              className="mt-3 max-w-xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl"
+              className="mt-4 max-w-2xl break-words font-display text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.02em] sm:text-5xl"
             >
               {settings.gymName ||
                 (profile?.name ? `Welcome back, ${String(profile.name).split(' ')[0]}` : 'Your gym')}
             </motion.h2>
-            <motion.p variants={fadeUp} className="mt-2 max-w-md text-sm text-white/75">
+            <motion.p variants={fadeUp} className="mt-3 max-w-md text-[13px] leading-relaxed text-slate-400">
               {settings.tagline || 'Everything happening at your gym today, in one place.'}
             </motion.p>
           </div>
           <motion.div
             variants={fadeUp}
-            className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-wrap"
+            className="grid w-full grid-cols-3 gap-2 sm:gap-2.5 lg:w-auto"
           >
-            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md sm:min-w-[7.5rem] sm:flex-none">
-              <div className="flex items-center gap-1.5 text-white/70">
+            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-3 sm:min-w-[8.5rem]">
+              <div className="flex items-center gap-1.5 text-slate-500">
                 <ClipboardCheck size={12} />
-                <p className="text-[10px] font-semibold uppercase tracking-wider">Check-ins today</p>
+                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] sm:text-[10px]">
+                  Check-ins
+                </p>
               </div>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums">
+              <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums text-white sm:text-3xl">
                 <CountUp value={stats.todayCheckIns} format={formatNumber} duration={1} delay={0.3} />
               </p>
             </div>
-            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md sm:min-w-[7.5rem] sm:flex-none">
-              <div className="flex items-center gap-1.5 text-white/70">
+            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-3 sm:min-w-[8.5rem]">
+              <div className="flex items-center gap-1.5 text-slate-500">
                 <Users size={12} />
-                <p className="text-[10px] font-semibold uppercase tracking-wider">Members</p>
+                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] sm:text-[10px]">
+                  Members
+                </p>
               </div>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums">
+              <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums text-white sm:text-3xl">
                 <CountUp value={stats.totalMembers} format={formatNumber} duration={1} delay={0.4} />
               </p>
             </div>
             {canFinance && (
-              <div className="col-span-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md sm:col-span-1 sm:min-w-[7.5rem] sm:flex-none">
-                <div className="flex items-center gap-1.5 text-white/70">
+              <div className="rounded-xl border border-[#c6e451]/20 bg-[#c6e451]/[0.07] px-3 py-3 sm:min-w-[8.5rem]">
+                <div className="flex items-center gap-1.5 text-[#c6e451]/70">
                   <Wallet size={12} />
-                  <p className="text-[10px] font-semibold uppercase tracking-wider">Outstanding</p>
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.16em] sm:text-[10px]">
+                    Due
+                  </p>
                 </div>
-                <p className="mt-1 font-display text-2xl font-bold tabular-nums">
+                <p className="mt-1.5 truncate font-display text-2xl font-extrabold tabular-nums text-[#c6e451] sm:text-3xl">
                   <CountUp
                     value={dues.totalDue}
                     format={(v) => formatCurrency(v, settings.currency)}
@@ -481,40 +489,32 @@ export default function Dashboard() {
             )}
           </motion.div>
         </motion.div>
-      </div>
+      </section>
 
       {leadFollowUps.today + leadFollowUps.overdue > 0 && (
         <Link
           to="/leads"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/15"
+          className="group flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 transition-colors hover:border-amber-400 hover:bg-amber-100/70 dark:border-amber-400/30 dark:bg-amber-400/[0.07] dark:text-amber-200 dark:hover:border-amber-400/50 dark:hover:bg-amber-400/[0.11]"
         >
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
               <UserPlus size={17} />
             </div>
             <div>
-              <p className="text-sm font-semibold">Lead follow-ups due</p>
-              <p className="text-xs text-amber-800/80 dark:text-amber-200/80">
+              <p className="text-[13px] font-bold uppercase tracking-[0.1em]">Lead follow-ups due</p>
+              <p className="text-xs text-amber-800/80 dark:text-amber-200/70">
                 {leadFollowUps.today} due today · {leadFollowUps.overdue} overdue — call them
                 before they join somewhere else.
               </p>
             </div>
           </div>
-          <span className="text-sm font-semibold">Open Leads →</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-800 transition-transform group-hover:translate-x-0.5 dark:text-amber-200/90">
+            Open leads →
+          </span>
         </Link>
       )}
 
-      <div className="flex items-center gap-3 pt-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-          At a glance
-        </p>
-        <motion.span
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="h-px flex-1 origin-left bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-800"
-        />
-      </div>
+      <SectionLabel>At a glance</SectionLabel>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
@@ -561,17 +561,7 @@ export default function Dashboard() {
       </div>
 
       {canFinance && (
-        <div className="flex items-center gap-3 pt-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-            Needs attention
-          </p>
-          <motion.span
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="h-px flex-1 origin-left bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-800"
-        />
-        </div>
+        <SectionLabel>Needs attention</SectionLabel>
       )}
 
       {canFinance && <MigrationBanner pendingMembers={pendingOriginPeriods} />}
@@ -711,17 +701,7 @@ export default function Dashboard() {
         </CardBody>
       </Card>
 
-      <div className="flex items-center gap-3 pt-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-          Insights
-        </p>
-        <motion.span
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="h-px flex-1 origin-left bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-800"
-        />
-      </div>
+      <SectionLabel>Insights</SectionLabel>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {canFinance && (
@@ -865,6 +845,26 @@ export default function Dashboard() {
             : null
         }
         settings={settings}
+      />
+    </div>
+  )
+}
+
+/**
+ * The dashboard's section rule: a wide-tracked micro label over a hairline that
+ * fades out. It replaces the repeated inline copies this page used to carry.
+ */
+function SectionLabel({ children }) {
+  return (
+    <div className="flex items-center gap-3 pt-1">
+      <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
+        {children}
+      </p>
+      <motion.span
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="h-px flex-1 origin-left bg-gradient-to-r from-slate-300 to-transparent dark:from-white/[0.12]"
       />
     </div>
   )

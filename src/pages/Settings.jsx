@@ -495,7 +495,7 @@ export default function Settings() {
                 {logoSrc ? (
                   <img src={logoSrc} alt="Gym logo" className="h-full w-full object-contain" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-600 text-white">
+                  <div className="flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br from-[#d6ee74] to-[#6ee7a8] text-[#0a0c0a]">
                     <Building2 size={26} />
                   </div>
                 )}

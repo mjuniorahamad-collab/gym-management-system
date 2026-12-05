@@ -367,7 +367,7 @@ body {
     display: flex;
     flex-direction: column;
     padding: 0.875rem 1rem;
-    border-top: 1px solid #eef2f7;
+    border-top: 1px solid #eef0e6;
   }
 
   /* The row's identity goes first in the card even when the table puts a date
@@ -376,7 +376,7 @@ body {
     order: -1;
   }
   .dark .table-stack tr {
-    border-color: #1e293b;
+    border-color: rgba(255, 255, 255, 0.07);
   }
   .table-stack tr:first-child {
     border-top: 0;
@@ -408,11 +408,11 @@ body {
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: #94a3b8;
+    color: #8b9185;
     text-align: left;
   }
   .dark .table-stack td[data-label]::before {
-    color: #64748b;
+    color: #767c70;
   }
   .table-stack td[data-label] > * {
     min-width: 0;
@@ -426,10 +426,10 @@ body {
   .table-stack td[data-actions] {
     margin-top: 0.75rem;
     padding-top: 0.75rem;
-    border-top: 1px dashed #e2e8f0;
+    border-top: 1px dashed #e1e2d8;
   }
   .dark .table-stack td[data-actions] {
-    border-color: #1e293b;
+    border-color: rgba(255, 255, 255, 0.08);
   }
   .table-stack td[data-actions] > div {
     justify-content: flex-start;
@@ -469,27 +469,31 @@ body {
 
 @layer base {
   body {
-    background-color: #f6f7fb;
+    background-color: #f4f3ee;
     background-image:
-      radial-gradient(70rem 42rem at 100% -12%, rgba(79, 70, 229, 0.1), transparent 62%),
-      radial-gradient(52rem 36rem at -12% 0%, rgba(5, 150, 105, 0.07), transparent 58%);
+      radial-gradient(64rem 40rem at 100% -10%, rgba(120, 158, 20, 0.12), transparent 62%),
+      radial-gradient(48rem 34rem at -10% 0%, rgba(190, 228, 85, 0.1), transparent 58%);
+    /* No `background-attachment: fixed`: it forces a separate composited
+       layer that costs a repaint on scroll (and is janky on mobile), and some
+       capture paths rasterise that layer as a solid black sheet. Scrolling
+       gradients read the same here. */
     background-repeat: no-repeat;
-    background-attachment: fixed;
+    background-size: 100% 100vh, 100% 100vh;
   }
 
   html.dark body {
-    background-color: #070b16;
+    background-color: #070908;
     background-image:
-      radial-gradient(70rem 42rem at 100% -12%, rgba(99, 102, 241, 0.16), transparent 62%),
-      radial-gradient(52rem 36rem at -12% 0%, rgba(16, 185, 129, 0.1), transparent 58%);
+      radial-gradient(64rem 40rem at 100% -10%, rgba(190, 228, 85, 0.09), transparent 62%),
+      radial-gradient(48rem 34rem at -10% 0%, rgba(190, 228, 85, 0.05), transparent 58%);
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.015em;
+    font-family: 'Archivo', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
   }
 
   ::-webkit-scrollbar {
@@ -502,32 +506,36 @@ body {
   ::-webkit-scrollbar-thumb {
     border: 3px solid transparent;
     border-radius: 9999px;
-    background-color: rgb(148 163 184 / 0.35);
+    background-color: rgb(148 163 184 / 0.3);
     background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(100 116 139 / 0.55);
+    background-color: rgb(190 228 85 / 0.45);
   }
 }
 
 @layer components {
   .card {
     border-radius: 1rem;
-    border-color: rgb(226 232 240 / 0.8);
-    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.03), 0 10px 30px -18px rgba(15, 23, 42, 0.25);
+    border-color: rgba(18, 24, 16, 0.09);
+    background-color: #fffefb;
+    box-shadow:
+      0 1px 2px rgba(18, 24, 16, 0.04),
+      0 16px 34px -26px rgba(18, 24, 16, 0.4);
   }
 
   .dark .card {
-    border-color: rgb(30 41 59 / 0.7);
-    background-color: rgb(15 23 42 / 0.72);
+    border-color: rgba(255, 255, 255, 0.07);
+    background-color: #0e1210;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.022), transparent 55%);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.03),
-      0 18px 40px -30px rgb(0 0 0 / 0.9);
+      inset 0 1px 0 rgb(255 255 255 / 0.04),
+      0 24px 48px -34px rgb(0 0 0 / 0.9);
   }
 
   .btn {
-    border-radius: 0.75rem;
-    letter-spacing: -0.01em;
+    border-radius: 0.625rem;
+    letter-spacing: -0.005em;
     transition:
       transform 0.15s ease,
       background-color 0.15s ease,
@@ -540,32 +548,45 @@ body {
     transform: scale(0.98);
   }
   .btn-primary {
-    background-image: linear-gradient(180deg, #6366f1, #4f46e5);
+    background-image: linear-gradient(180deg, #cdf468, #b7e03a);
+    color: #0a0c0a;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.18),
-      0 8px 20px -12px rgb(79 70 229 / 0.8);
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 10px 24px -14px rgb(163 205 40 / 0.9);
   }
   .btn-primary:hover {
-    background-image: linear-gradient(180deg, #6366f1, #4338ca);
+    background-image: linear-gradient(180deg, #d9ff7a, #c6ec4f);
   }
   .btn-secondary {
-    background-color: rgb(241 245 249 / 0.9);
+    background-color: rgb(240 241 233);
+    color: #26301a;
+  }
+  .dark .btn-secondary {
+    background-color: rgb(255 255 255 / 0.06);
+    color: #e9eddf;
   }
   .btn-outline {
-    border-color: rgb(226 232 240);
-    background-color: rgb(255 255 255 / 0.6);
+    border-color: rgba(18, 24, 16, 0.14);
+    background-color: rgb(255 255 255 / 0.7);
+  }
+  .btn-outline:hover {
+    border-color: rgba(120, 158, 20, 0.45);
   }
   .dark .btn-outline {
-    border-color: rgb(51 65 85 / 0.8);
-    background-color: rgb(255 255 255 / 0.03);
+    border-color: rgb(255 255 255 / 0.12);
+    background-color: rgb(255 255 255 / 0.02);
+  }
+  .dark .btn-outline:hover {
+    border-color: rgba(190, 228, 85, 0.35);
+    background-color: rgb(255 255 255 / 0.04);
   }
 
   .input {
-    border-radius: 0.75rem;
-    border-color: rgb(226 232 240);
+    border-radius: 0.625rem;
+    border-color: rgba(18, 24, 16, 0.12);
     padding-top: 0.625rem;
     padding-bottom: 0.625rem;
-    box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.04);
+    box-shadow: inset 0 1px 2px rgb(18 24 16 / 0.04);
     transition:
       border-color 0.15s ease,
       box-shadow 0.15s ease,
@@ -573,12 +594,16 @@ body {
   }
   .input:focus,
   .input:focus-visible {
-    border-color: #6366f1;
-    box-shadow: 0 0 0 4px rgb(99 102 241 / 0.12);
+    border-color: #a8cc33;
+    box-shadow: 0 0 0 4px rgb(190 228 85 / 0.16);
   }
   .dark .input {
-    border-color: rgb(51 65 85 / 0.9);
-    background-color: rgb(2 6 23 / 0.4);
+    border-color: rgb(255 255 255 / 0.1);
+    background-color: rgb(255 255 255 / 0.03);
+  }
+  .dark .input:focus,
+  .dark .input:focus-visible {
+    border-color: rgba(190, 228, 85, 0.6);
   }
 
   .badge {
@@ -586,8 +611,8 @@ body {
   }
 
   .th {
-    font-size: 11px;
-    letter-spacing: 0.09em;
+    font-size: 10px;
+    letter-spacing: 0.18em;
   }
   .td {
     padding-top: 0.875rem;
@@ -596,11 +621,11 @@ body {
 
   .avatar {
     box-shadow:
-      0 0 0 2px rgb(255 255 255 / 0.9),
-      0 1px 2px rgb(15 23 42 / 0.12);
+      0 0 0 2px rgb(255 254 251 / 0.9),
+      0 1px 2px rgb(18 24 16 / 0.14);
   }
   .dark .avatar {
-    box-shadow: 0 0 0 2px rgb(15 23 42 / 0.9);
+    box-shadow: 0 0 0 2px rgb(14 18 16 / 0.9);
   }
 }
 
@@ -630,19 +655,19 @@ body {
    every data table that already uses the shared `.table-stack` shell. */
 @layer components {
   .table-stack thead {
-    background-color: rgb(248 250 252 / 0.9);
+    background-color: rgb(244 244 236 / 0.9);
   }
   .dark .table-stack thead {
-    background-color: rgb(255 255 255 / 0.03);
+    background-color: rgb(255 255 255 / 0.025);
   }
   .table-stack tbody tr {
     transition: background-color 0.15s ease;
   }
   .table-stack tbody tr:hover {
-    background-color: rgb(99 102 241 / 0.035);
+    background-color: rgb(120 158 20 / 0.05);
   }
   .dark .table-stack tbody tr:hover {
-    background-color: rgb(255 255 255 / 0.03);
+    background-color: rgb(190 228 85 / 0.045);
   }
 }
 
