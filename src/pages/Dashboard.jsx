@@ -34,7 +34,6 @@ import { WhatsAppReminderButton } from '@/components/common/WhatsAppReminderButt
 import { RenewalModal } from '@/components/common/RenewalModal'
 import { ReceiptModal } from '@/components/common/ReceiptModal'
 import { PaymentForm } from '@/components/common/PaymentForm'
-import { MomentumCard } from '@/components/dashboard/MomentumCard'
 import { OutstandingDuesCard } from '@/components/dashboard/OutstandingDuesCard'
 import { AtRiskMembersCard } from '@/components/dashboard/AtRiskMembersCard'
 import { MigrationBanner } from '@/components/dashboard/MigrationBanner'
@@ -560,14 +559,6 @@ export default function Dashboard() {
           />
         )}
       </div>
-
-      <MomentumCard
-        attendance={attendance.items}
-        members={members.items}
-        dues={dues}
-        stats={stats}
-        timezone={timezone}
-      />
 
       {canFinance && (
         <SectionLabel>Needs attention</SectionLabel>
