@@ -12,7 +12,6 @@ import {
   TrendingUp,
   UserPlus,
   Users,
-  Wallet,
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useAuth } from '@/context/AuthContext'
@@ -23,8 +22,6 @@ import { loadSampleData } from '@/services/seedService'
 import { recordPayment } from '@/services/payments'
 import { requireReceiptPrefix } from '@/services/receiptPrefixGuard'
 import { getPtSurcharge } from '@/services/pt'
-import { CountUp } from '@/motion/CountUp'
-import { staggerContainer, useMotionVariants } from '@/motion/presets'
 import { StatCard } from '@/components/charts/StatCard'
 import { RevenueChart } from '@/components/charts/RevenueChart'
 import { MembersTrendChart } from '@/components/charts/MembersTrendChart'
@@ -43,7 +40,6 @@ import { Badge, StatusBadge } from '@/components/ui/Badge'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Tabs } from '@/components/ui/Tabs'
 import { TableSkeleton } from '@/components/ui/Skeleton'
-import { PageHeader } from '@/components/layout/PageHeader'
 import { formatCurrency, formatDate, formatDateTime, formatNumber } from '@/utils/formatters'
 import { safeLoadMessage } from '@/utils/loadErrors'
 import { parseDate, addDays } from '@/utils/dateHelpers'
@@ -58,6 +54,7 @@ import { getCurrentMembershipExpiry, getDaysRemaining, getExpiryBucket, matchesE
 import { computeMemberFinanceRollups } from '@/utils/dues'
 import { countActiveMembers } from '@/utils/memberStatus'
 import { buildAtRiskMembers } from '@/utils/churnRisk'
+import { isArchived } from '@/utils/memberArchive'
 import { countFollowUps } from '@/utils/leads'
 
 const MAX_EXPIRING_ROWS = 50
@@ -83,7 +80,6 @@ export default function Dashboard() {
   const { can, profile } = useAuth()
   const { settings, timezone } = useSettings()
   const toast = useToast()
-  const { fadeUp } = useMotionVariants()
 
   const [expiryFilter, setExpiryFilter] = useState('all')
   const [renewTarget, setRenewTarget] = useState(null)
@@ -141,6 +137,9 @@ export default function Dashboard() {
     () => Object.fromEntries(members.items.map((m) => [m.id, m])),
     [members.items]
   )
+  // Members marked as left drop out of the daily dashboard: counts, renewals and
+  // at-risk prompts. Their history and unpaid dues stay in the data.
+  const liveMembers = useMemo(() => members.items.filter((m) => !isArchived(m)), [members.items])
 
   // One ledger pass feeds both the dues card and the origin-period banner.
   // These used to be two separate memos calling computeMemberLedger with
@@ -166,7 +165,7 @@ export default function Dashboard() {
 
   const expiringRows = useMemo(() => {
     const rows = []
-    for (const member of members.items) {
+    for (const member of liveMembers) {
       const plan = planMap[member.membershipPlanId]
       const expiry = getCurrentMembershipExpiry(member, plan, memberships.items, { timezone, freezes: freezes.items })
       if (!expiry) continue
@@ -180,14 +179,14 @@ export default function Dashboard() {
       return String(a.member.name || '').localeCompare(String(b.member.name || ''))
     })
     return rows
-  }, [members.items, planMap, memberships.items, timezone, freezes.items])
+  }, [liveMembers, planMap, memberships.items, timezone, freezes.items])
 
   // Churn / at-risk list. Reuses the dues rollup above, so the dashboard does
   // not walk every member ledger a second time just for dues aging.
   const atRisk = useMemo(
     () =>
       buildAtRiskMembers({
-        members: members.items,
+        members: liveMembers,
         plans: plans.items,
         memberships: memberships.items,
         freezes: freezes.items,
@@ -196,7 +195,7 @@ export default function Dashboard() {
         timezone,
       }),
     [
-      members.items,
+      liveMembers,
       plans.items,
       memberships.items,
       freezes.items,
@@ -231,7 +230,7 @@ export default function Dashboard() {
     // missing on newer members and stale after a renewal. Reading it here made
     // "Active members" show 0 for a gym full of current memberships.
     const activeMembers = countActiveMembers({
-      members: members.items,
+      members: liveMembers,
       memberships: memberships.items,
       freezes: freezes.items,
       timezone,
@@ -256,14 +255,14 @@ export default function Dashboard() {
     ).length
 
     return {
-      totalMembers: members.items.length,
+      totalMembers: liveMembers.length,
       activeMembers,
       monthlyIncome,
       monthlyExpense,
       todayCheckIns,
     }
   }, [
-    members.items,
+    liveMembers,
     memberships.items,
     freezes.items,
     payments.items,
@@ -298,6 +297,20 @@ export default function Dashboard() {
       ),
       newMembers: members.items.filter((m) => gymMonthKey(m.joinDate, timezone) === key).length,
     }))
+  }, [members.items, timezone])
+
+  // Members on the books at the end of each of the last six months. Counted
+  // from join dates, so the headline number gets a real trend without a new
+  // query or a second source of truth.
+  const membersSpark = useMemo(() => {
+    const months = gymLastNMonthKeys(6, timezone)
+    return months.map(
+      (key) =>
+        members.items.filter((m) => {
+          const joined = gymMonthKey(m.joinDate, timezone)
+          return joined && joined <= key
+        }).length
+    )
   }, [members.items, timezone])
 
   const expensePie = useMemo(() => {
@@ -397,102 +410,56 @@ export default function Dashboard() {
         </div>
       )}
 
-      <PageHeader
-        title="Dashboard"
-        subtitle="Overview of your gym at a glance."
-        actions={
-          import.meta.env.DEV && members.items.length === 0 && can('seed.data') ? (
-            <Button onClick={handleLoadSample}>
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/70 p-4 shadow-card sm:p-6 dark:border-white/[0.07] dark:bg-white/[0.02]">
+        {/* Hero texture, no photo: a lime wash in the top-left, a fading grid on
+            the right, and a ghosted dumbbell. All three are paint, so the
+            header still loads in one frame on a phone. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_120%_at_0%_0%,rgba(198,242,78,0.12),transparent_62%)]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(15,17,18,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,17,18,0.05)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(70%_100%_at_85%_20%,#000,transparent_72%)] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)]"
+        />
+        <Dumbbell
+          aria-hidden="true"
+          strokeWidth={1}
+          className="pointer-events-none absolute -bottom-10 -right-8 h-44 w-44 text-slate-900/[0.035] dark:text-white/[0.045] sm:h-52 sm:w-52"
+        />
+        <div className="relative flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-700 dark:text-indigo-300">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-500 opacity-70" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-indigo-500" />
+              </span>
+              Live
+            </span>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+              {gymDateLabel}
+            </p>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-600 dark:border-white/10 dark:text-slate-300">
+              <ClipboardCheck size={12} />
+              <span className="tabular-nums">{formatNumber(stats.todayCheckIns)}</span> check-ins
+            </span>
+          </div>
+          <h1 className="mt-3 break-words font-display text-[28px] font-extrabold uppercase leading-[0.95] tracking-[-0.02em] text-slate-900 dark:text-white sm:text-4xl">
+            {settings.gymName ||
+              (profile?.name ? `Welcome back, ${String(profile.name).split(' ')[0]}` : 'Your gym')}
+          </h1>
+          <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
+            {settings.tagline || 'Everything happening at your gym today, in one place.'}
+          </p>
+          </div>
+          {import.meta.env.DEV && members.items.length === 0 && can('seed.data') && (
+            <Button variant="outline" onClick={handleLoadSample}>
               <Sparkles size={16} /> Load sample data
             </Button>
-          ) : undefined
-        }
-      />
-
-      <section className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[linear-gradient(160deg,#1d1b45_0%,#141334_42%,#0b0b18_100%)] p-5 text-white sm:p-8">
-        {/* The one gold detail in the page's headline surface: a hairline rule,
-            not a fill, so it reads as trim rather than a second accent. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(75%_120%_at_88%_-20%,rgba(99,102,241,0.28),transparent_62%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(120%_100%_at_100%_0%,#000_10%,transparent_72%)]" />
-        <div className="pointer-events-none absolute -bottom-24 right-1/3 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl" />
-        <motion.div
-          initial="hidden"
-          animate="show"
-          variants={staggerContainer(0.07)}
-          className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
-        >
-          <div className="min-w-0">
-            <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-indigo-300/30 bg-indigo-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-200">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-300 opacity-70" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-indigo-300" />
-                </span>
-                Live
-              </span>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">
-                {gymDateLabel}
-              </p>
-            </motion.div>
-            <motion.h2
-              variants={fadeUp}
-              className="mt-4 max-w-2xl break-words font-display text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.02em] sm:text-5xl"
-            >
-              {settings.gymName ||
-                (profile?.name ? `Welcome back, ${String(profile.name).split(' ')[0]}` : 'Your gym')}
-            </motion.h2>
-            <motion.p variants={fadeUp} className="mt-3 max-w-md text-[13px] leading-relaxed text-slate-400">
-              {settings.tagline || 'Everything happening at your gym today, in one place.'}
-            </motion.p>
-          </div>
-          <motion.div
-            variants={fadeUp}
-            className="grid w-full grid-cols-3 gap-2 sm:gap-2.5 lg:w-auto"
-          >
-            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-3 sm:min-w-[8.5rem]">
-              <div className="flex items-center gap-1.5 text-slate-400">
-                <ClipboardCheck size={12} />
-                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] sm:text-[10px]">
-                  Check-ins
-                </p>
-              </div>
-              <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums text-white sm:text-3xl">
-                <CountUp value={stats.todayCheckIns} format={formatNumber} duration={1} delay={0.3} />
-              </p>
-            </div>
-            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-3 sm:min-w-[8.5rem]">
-              <div className="flex items-center gap-1.5 text-slate-400">
-                <Users size={12} />
-                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] sm:text-[10px]">
-                  Members
-                </p>
-              </div>
-              <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums text-white sm:text-3xl">
-                <CountUp value={stats.totalMembers} format={formatNumber} duration={1} delay={0.4} />
-              </p>
-            </div>
-            {canFinance && (
-              <div className="rounded-xl border border-indigo-300/20 bg-indigo-400/[0.08] px-3 py-3 sm:min-w-[8.5rem]">
-                <div className="flex items-center gap-1.5 text-indigo-200/80">
-                  <Wallet size={12} />
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.16em] sm:text-[10px]">
-                    Due
-                  </p>
-                </div>
-                <p className="mt-1.5 truncate font-display text-2xl font-extrabold tabular-nums text-indigo-200 sm:text-3xl">
-                  <CountUp
-                    value={dues.totalDue}
-                    format={(v) => formatCurrency(v, settings.currency)}
-                    duration={1.1}
-                    delay={0.45}
-                  />
-                </p>
-              </div>
-            )}
-          </motion.div>
-        </motion.div>
-      </section>
+          )}
+        </div>
+      </div>
 
       {leadFollowUps.today + leadFollowUps.overdue > 0 && (
         <Link
@@ -527,6 +494,7 @@ export default function Dashboard() {
           formatValue={formatNumber}
           icon={Users}
           tone="indigo"
+          spark={membersSpark}
           delay={0}
         />
         <StatCard
@@ -547,7 +515,8 @@ export default function Dashboard() {
             formatValue={(v) => formatCurrency(v, settings.currency)}
             icon={CreditCard}
             tone="sky"
-            goldAccent
+            spark={series.map((s) => s.income)}
+            featured
             delay={0.12}
           />
         )}
@@ -559,6 +528,7 @@ export default function Dashboard() {
             formatValue={(v) => formatCurrency(v, settings.currency)}
             icon={TrendingUp}
             tone="rose"
+            spark={series.map((s) => s.expense)}
             delay={0.18}
           />
         )}

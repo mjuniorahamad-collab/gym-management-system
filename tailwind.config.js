@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       // ---------------------------------------------------------------------
-      // Design tokens ("Ink & Brass").
+      // Design tokens ("Lime Ink").
       //
       // The shell and Dashboard were rebuilt on these values, and every other
       // page inherits them because the primitives (.card/.btn/.badge/.input)
@@ -22,40 +22,49 @@ export default {
       // ---------------------------------------------------------------------
       colors: {
         slate: {
-          50: '#faf9f6',
-          100: '#f4f2ec',
-          200: '#e8e4db',
-          300: '#d3cec3',
-          400: '#a8a29a',
-          500: '#6e6b64',
-          600: '#5d5952',
-          700: '#42403b',
-          800: '#26272c',
-          900: '#141519',
-          950: '#0b0c0f',
+          50: '#f7f8f2',
+          100: '#f3f5ee',
+          200: '#e0e4d6',
+          300: '#c8cfbc',
+          400: '#9aa394',
+          500: '#6b7366',
+          600: '#545c50',
+          700: '#3a4138',
+          800: '#1f2422',
+          900: '#0f1112',
+          950: '#08090a',
         },
         indigo: {
-          50: '#eef2ff',
-          100: '#e0e7ff',
-          200: '#c7d2fe',
-          300: '#a5b4fc',
-          400: '#818cf8',
-          500: '#6366f1',
-          600: '#4f46e5',
-          700: '#4338ca',
-          800: '#3730a3',
-          900: '#312e81',
-          950: '#1e1b4b',
+          50: '#f5fbdf',
+          100: '#ecf9c4',
+          200: '#ddf3a0',
+          300: '#cdee78',
+          400: '#bdea52',
+          500: '#c6f24e',
+          600: '#a9db2f',
+          700: '#4f6d15',
+          800: '#3f5a11',
+          900: '#33480d',
+          950: '#1f2b06',
         },
         violet: {
-          500: '#818cf8',
-          600: '#6366f1',
+          500: '#bdea52',
+          600: '#a9db2f',
         },
         gold: {
-          DEFAULT: '#c9a227',
-          light: '#e8c766',
-          soft: 'rgba(201, 162, 39, 0.10)',
-          'soft-dark': 'rgba(232, 199, 102, 0.12)',
+          DEFAULT: '#c6f24e',
+          light: '#d9f87f',
+          soft: 'rgba(198, 242, 78, 0.10)',
+          'soft-dark': 'rgba(198, 242, 78, 0.12)',
+        },
+        // Secondary accent. Champagne is used only as a fine hairline and a
+        // ring highlight — never as a fill — so it reads as metal trim next to
+        // the lime, not as a second brand colour.
+        champagne: {
+          DEFAULT: '#e7d5a9',
+          light: '#f4e9cd',
+          deep: '#bfa568',
+          soft: 'rgba(231, 213, 169, 0.12)',
         },
       },
       fontFamily: {
@@ -71,9 +80,9 @@ export default {
         ],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(18, 19, 22, 0.04), 0 16px 34px -26px rgba(18, 19, 22, 0.35)',
-        'card-hover': '0 2px 6px rgba(18, 19, 22, 0.06), 0 22px 44px -26px rgba(18, 19, 22, 0.4)',
-        glow: '0 10px 30px -12px rgba(99, 102, 241, 0.5)',
+        card: '0 1px 2px rgba(10, 12, 8, 0.04)',
+        'card-hover': '0 18px 40px -24px rgba(0, 0, 0, 0.9)',
+        glow: '0 14px 30px -14px rgba(198, 242, 78, 0.95)',
       },
       keyframes: {
         'scale-in': {

@@ -33,6 +33,9 @@ const STATUS_MAP = {
   // need a nudge, not an alarm.
   expiring: { tone: 'warning', label: 'Expiring Soon' },
   expired: { tone: 'danger', label: 'Expired' },
+  // Archived is not a membership currency: it is the owner's "this member has
+  // left" decision. It stays neutral so it never competes with a real status.
+  archived: { tone: 'neutral', label: 'Left' },
   booked: { tone: 'info', label: 'Booked' },
   cancelled: { tone: 'neutral', label: 'Cancelled' },
   attended: { tone: 'success', label: 'Attended' },

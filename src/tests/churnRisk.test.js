@@ -168,6 +168,29 @@ describe('buildAtRiskMembers', () => {
     expect(rows[0].daysToExpiry).toBe(4)
   })
 
+  it('drops a membership lapsed longer than the daily window', () => {
+    const members = [member('old'), member('recent')]
+    const memberships = [
+      period('p-old', 'old', '2026-01-21', '2025-12-22'),
+      period('p-recent', 'recent', '2026-05-31', '2026-05-01'),
+    ]
+
+    const { rows } = buildAtRiskMembers({
+      members,
+      plans: [plan()],
+      memberships,
+      attendance: [
+        { memberId: 'old', checkInDay: '2026-06-19' },
+        { memberId: 'recent', checkInDay: '2026-06-19' },
+      ],
+      timezone: TZ,
+      now: NOW,
+    })
+
+    expect(rows.map((r) => r.member.id)).toEqual(['recent'])
+    expect(rows[0].daysToExpiry).toBe(-20)
+  })
+
   it('excludes members below the threshold and sorts the rest by score', () => {
     const members = [member('a'), member('b'), member('c')]
     const memberships = [

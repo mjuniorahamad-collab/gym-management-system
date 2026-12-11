@@ -151,7 +151,11 @@ export function MemberForm({
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField label="Membership plan" error={errors.membershipPlanId?.message}>
+          <FormField
+            label="Membership plan"
+            hint="Sets their expiry and first dues. Leave it empty only for a trial visitor."
+            error={errors.membershipPlanId?.message}
+          >
             <Select error={errors.membershipPlanId} {...register('membershipPlanId')}>
               <option value="">No plan</option>
               {plans.map((p) => (

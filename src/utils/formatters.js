@@ -4,11 +4,35 @@ const currencySymbols = Object.fromEntries(CURRENCIES.map((c) => [c.code, c.symb
 
 export function formatCurrency(amount, currency = 'INR') {
   const symbol = currencySymbols[currency] || currency
+  const n = Number(amount) || 0
+  // The minus belongs in front of the symbol ("-₹218,000"), not between the
+  // symbol and the digits ("₹-218,000"). Reports shows negative net figures.
   const value = new Intl.NumberFormat('en-US', {
     maximumFractionDigits: 2,
     minimumFractionDigits: 0,
-  }).format(Number(amount) || 0)
-  return `${symbol}${value}`
+  }).format(Math.abs(n))
+  return `${n < 0 ? '-' : ''}${symbol}${value}`
+}
+
+/**
+ * Short money for chart axes: ₹2.5L, ₹240K. A full ₹248,500 on a 54px tick
+ * wraps or clips, and the axis only needs the order of magnitude.
+ */
+export function formatCompactCurrency(amount, currency = 'INR') {
+  const symbol = currencySymbols[currency] || currency
+  const n = Number(amount) || 0
+  const abs = Math.abs(n)
+  const sign = n < 0 ? '-' : ''
+  if (abs < 1000) return `${sign}${symbol}${abs}`
+  const units = [
+    { value: 1e7, suffix: 'Cr' },
+    { value: 1e5, suffix: 'L' },
+    { value: 1e3, suffix: 'K' },
+  ]
+  const unit = units.find((u) => abs >= u.value) || units[2]
+  const scaled = abs / unit.value
+  const text = (scaled >= 10 ? scaled.toFixed(0) : scaled.toFixed(1)).replace(/\.0$/, '')
+  return `${sign}${symbol}${text}${unit.suffix}`
 }
 
 export function formatNumber(value) {

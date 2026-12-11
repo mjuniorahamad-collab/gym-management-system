@@ -31,6 +31,13 @@ export const DORMANT_DAYS = 30
 export const DUE_AGING_DAYS = 30
 /** Minimum score for a member to appear in the list at all. */
 export const AT_RISK_THRESHOLD = 30
+/**
+ * A membership lapsed longer than this no longer belongs in the daily list.
+ * After a month the owner has almost certainly moved on; keeping a 150-day-old
+ * expiry on the dashboard every day is noise, not a follow-up. Their unpaid
+ * dues still appear in Outstanding Dues.
+ */
+export const AT_RISK_MAX_EXPIRED_DAYS = 30
 
 export const AT_RISK_FILTERS = [
   { key: 'all', label: 'All' },
@@ -175,6 +182,10 @@ export function buildAtRiskMembers({
       freezes,
     })
     const daysToExpiry = expiry ? gymDaysUntil(expiry, timezone, now) : null
+
+    // Long-lapsed members are not a daily follow-up. Skip them before scoring so
+    // the summary counts match the list.
+    if (daysToExpiry !== null && daysToExpiry < -AT_RISK_MAX_EXPIRED_DAYS) continue
 
     const due = duesMap.get(member.id) || null
     const dueAmount = due?.dueAmount || 0

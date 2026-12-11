@@ -8,6 +8,7 @@ import {
   Loader2,
   MessageCircle,
   ShieldCheck,
+  Sun,
   Trash2,
   Upload,
   UserPlus,
@@ -34,6 +35,7 @@ import { COMMON_GYM_TIMEZONES, resolveGymTimezone } from '@/utils/gymTime'
 import { useSecureImage } from '@/hooks/useSecureImage'
 import { useGymLogo } from '@/hooks/usePhotoStore'
 import { useAuth } from '@/context/AuthContext'
+import { useTheme } from '@/context/ThemeContext'
 import { IntegrityCard } from '@/components/settings/IntegrityCard'
 import { isFirebaseConfigured } from '@/firebase'
 
@@ -69,6 +71,9 @@ export default function Settings() {
   // a missing context must mean "no invitation card", never a crash.
   const auth = useAuth()
   const gymId = auth?.gymId ?? null
+  // The theme lives in this browser (localStorage), not in gym settings: two
+  // staff on the same gym can pick different brightness without fighting.
+  const { theme, setTheme } = useTheme()
 
   // Creating a gym creates a TENANT, and this app is multi-tenant inside one
   // database: `gyms/{gymId}` plus everything stamped with that gymId. The
@@ -388,6 +393,36 @@ export default function Settings() {
         </div>
       )}
 
+      <Card>
+        <CardHeader
+          title="Appearance"
+          subtitle="Theme for this device only"
+          actions={<Sun size={16} className="text-slate-400" />}
+        />
+        <CardBody>
+          <div className="flex flex-wrap gap-2">
+            {[
+              ['dark', 'Dark'],
+              ['light', 'Light'],
+            ].map(([value, label]) => (
+              <Button
+                key={value}
+                variant={theme === value ? 'primary' : 'outline'}
+                size="sm"
+                aria-pressed={theme === value}
+                onClick={() => setTheme(value)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+            Dark is the default. The choice is saved in this browser, so it does not change what
+            other staff see.
+          </p>
+        </CardBody>
+      </Card>
+
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader
@@ -495,7 +530,7 @@ export default function Settings() {
                 {logoSrc ? (
                   <img src={logoSrc} alt="Gym logo" className="h-full w-full object-contain" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white">
+                  <div className="flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-indigo-600 text-[#0b0d06]">
                     <Building2 size={26} />
                   </div>
                 )}

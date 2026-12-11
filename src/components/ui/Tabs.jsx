@@ -25,14 +25,14 @@ export function Tabs({ tabs, active, onChange, label = 'Sections' }) {
           className={clsx(
             'relative rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
             active === tab.key
-              ? 'text-slate-900 dark:text-indigo-300'
+              ? 'text-[#0b0d06]'
               : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
           )}
         >
           {active === tab.key && (
             <motion.span
               layoutId={`tab-pill-${pillId}`}
-              className="absolute inset-0 rounded-md bg-white shadow-sm dark:bg-white/[0.07]"
+              className="absolute inset-0 rounded-md bg-indigo-500 shadow-[0_8px_18px_-12px_rgba(198,242,78,0.85)]"
               transition={reduce ? { duration: 0 } : springSnappy}
             />
           )}

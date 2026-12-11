@@ -26,8 +26,8 @@ export function MembersTrendChart({ data }) {
         <AreaChart data={data} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="joiners" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#10b981" stopOpacity={0.28} />
-              <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+              <stop offset="0%" stopColor="#c6f24e" stopOpacity={0.28} />
+              <stop offset="100%" stopColor="#c6f24e" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid
@@ -38,27 +38,27 @@ export function MembersTrendChart({ data }) {
           />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 11, fill: '#94a3b8' }}
+            tick={{ fontSize: 11, fill: 'var(--chart-tick)' }}
             axisLine={false}
             tickLine={false}
             dy={6}
           />
           <YAxis
-            tick={{ fontSize: 11, fill: '#94a3b8' }}
+            tick={{ fontSize: 11, fill: 'var(--chart-tick)' }}
             axisLine={false}
             tickLine={false}
             allowDecimals={false}
             width={30}
           />
           <Tooltip
-            cursor={{ stroke: '#10b981', strokeWidth: 1, strokeDasharray: '3 4', strokeOpacity: 0.4 }}
+            cursor={{ stroke: '#c6f24e', strokeWidth: 1, strokeDasharray: '3 4', strokeOpacity: 0.5 }}
             {...tooltipStyle}
           />
           <Area
             type="monotone"
             dataKey="newMembers"
             name="New members"
-            stroke="#10b981"
+            stroke="#c6f24e"
             strokeWidth={2.5}
             fill="url(#joiners)"
             activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }}

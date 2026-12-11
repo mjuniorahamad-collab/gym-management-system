@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Eye, Pencil, Plus, Trash2, UserPlus } from 'lucide-react'
+import { Archive, Eye, Pencil, Plus, RotateCcw, Trash2, UserPlus } from 'lucide-react'
 import { usePaginatedCollection, useCollection } from '@/hooks/useFirestore'
-import { createDoc, removeDoc, updateDocById } from '@/services/firestore'
+import { createDoc, listAll, removeDoc, updateDocById } from '@/services/firestore'
+import { archiveMember, restoreMember } from '@/services/memberArchive'
+import { recordPayment } from '@/services/payments'
+import { requireReceiptPrefix } from '@/services/receiptPrefixGuard'
 import { logAudit } from '@/services/audit'
 import { requestReprojection } from '@/services/projection'
 import { getWhatsAppLink, openWhatsAppGroupInvite } from '@/services/whatsappGroup'
@@ -11,11 +14,14 @@ import { getMembershipCharge } from '@/utils/pt'
 import { exportMembersToCsv } from '@/services/export'
 import { MEMBER_STATUS_FILTERS } from '@/utils/constants'
 import { memberDisplayStatus } from '@/utils/memberStatus'
+import { activeMembers, isArchived } from '@/utils/memberArchive'
 import { memberSearchName } from '@/utils/memberSearch'
 import { useAuth } from '@/context/AuthContext'
 import { useSettings } from '@/context/SettingsContext'
 import { useToast } from '@/context/ToastContext'
 import { MemberForm } from '@/components/common/MemberForm'
+import { PaymentForm } from '@/components/common/PaymentForm'
+import { Modal } from '@/components/ui/Modal'
 import { MemberPhoto } from '@/components/common/MemberPhoto'
 import { CSVExportButton } from '@/components/common/CSVExportButton'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -28,7 +34,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { Pagination } from '@/components/ui/Pagination'
 import { TableSkeleton } from '@/components/ui/Skeleton'
-import { formatDate } from '@/utils/formatters'
+import { formatCurrency, formatDate } from '@/utils/formatters'
 import { addDaysToKey, gymTodayKey } from '@/utils/gymTime'
 
 export default function Members() {
@@ -40,10 +46,15 @@ export default function Members() {
   const [status, setStatus] = useState('all')
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState(null)
+  const [archiving, setArchiving] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [whatsAppLink, setWhatsAppLink] = useState('')
   const [pendingInvite, setPendingInvite] = useState(null)
+  // Set right after a member is created: offers the first payment in place so
+  // staff never have to search for the member they just added.
+  const [firstPayment, setFirstPayment] = useState(null)
+  const [firstPaymentTarget, setFirstPaymentTarget] = useState(null)
   const whatsAppLinkRef = useRef('')
   const ptSurchargeRef = useRef(0)
 
@@ -166,13 +177,12 @@ export default function Members() {
     return map
   }, [members, memberships.items, freezes.items, timezone])
 
-  const visibleMembers = useMemo(
-    () =>
-      statusFilterValue
-        ? members.filter((member) => statusById[member.id] === statusFilterValue)
-        : members,
-    [members, statusById, statusFilterValue]
-  )
+  const archivedOnly = status === 'archived'
+  const visibleMembers = useMemo(() => {
+    if (archivedOnly) return members.filter(isArchived)
+    const live = activeMembers(members)
+    return statusFilterValue ? live.filter((member) => statusById[member.id] === statusFilterValue) : live
+  }, [members, statusById, statusFilterValue, archivedOnly])
 
   // Because the currency filters run on the loaded rows, a page can legitimately
   // come back with no matches while matching members sit further down the
@@ -184,11 +194,11 @@ export default function Members() {
   }, [statusFilterValue, search])
 
   useEffect(() => {
-    if (!statusFilterValue || loading || !hasMore) return
+    if ((!statusFilterValue && !archivedOnly) || loading || !hasMore) return
     if (visibleMembers.length >= 20 || autoPagesRef.current >= 10) return
     autoPagesRef.current += 1
     loadMore()
-  }, [statusFilterValue, visibleMembers.length, loading, hasMore, loadMore])
+  }, [statusFilterValue, archivedOnly, visibleMembers.length, loading, hasMore, loadMore])
 
   const canWrite = can('members.write')
   const canDelete = can('members.delete')
@@ -221,6 +231,7 @@ export default function Members() {
         // starts on a plan, create their origin period so dues, history and
         // renewals all account through the same ledger from day one.
         let originPeriodFailed = false
+        let firstPaymentReady = null
         const originPlan = planMap[payload.membershipPlanId]
         if (originPlan) {
           const start = payload.joinDate || gymTodayKey(timezone)
@@ -233,24 +244,31 @@ export default function Members() {
             ptSurcharge: ptSurchargeRef.current,
             ptSurchargeOverride: payload.ptSurchargeOverride,
           })
+          const originPeriod = {
+            memberId: id,
+            planId: originPlan.id,
+            planName: originPlan.name,
+            startDate: start,
+            expiryDate: expiry,
+            price: originCharge.total,
+            basePrice: originCharge.base,
+            ptSurcharge: originCharge.addon,
+            isPT: Boolean(payload.isPT),
+            amountPaid: 0,
+            amountDue: originCharge.total,
+            paymentStatus: 'due',
+            paymentId: null,
+            receiptNo: null,
+            note: 'Initial membership',
+          }
           try {
-            await createDoc('memberships', {
-              memberId: id,
-              planId: originPlan.id,
+            const periodId = await createDoc('memberships', originPeriod)
+            firstPaymentReady = {
+              member: { id, ...payload, memberUid: '', photoUrl: '' },
+              period: { id: periodId, ...originPeriod },
+              amount: originCharge.total,
               planName: originPlan.name,
-              startDate: start,
-              expiryDate: expiry,
-              price: originCharge.total,
-              basePrice: originCharge.base,
-              ptSurcharge: originCharge.addon,
-              isPT: Boolean(payload.isPT),
-              amountPaid: 0,
-              amountDue: originCharge.total,
-              paymentStatus: 'due',
-              paymentId: null,
-              receiptNo: null,
-              note: 'Initial membership',
-            })
+            }
             await logAudit({
               action: 'create',
               entity: 'memberships',
@@ -280,11 +298,15 @@ export default function Members() {
           )
         }
 
-        // Optional, non-blocking: if this gym has a WhatsApp group invite
-        // link, offer to invite the newly added member. Member creation is
-        // already committed and never depends on WhatsApp, so this is purely
-        // a convenience the owner can skip.
-        if (whatsAppLinkRef.current) {
+        // The first payment offer wins the screen; the WhatsApp invite is still
+        // one tap away on the member's own page.
+        if (firstPaymentReady) {
+          setFirstPayment(firstPaymentReady)
+        } else if (whatsAppLinkRef.current) {
+          // Optional, non-blocking: if this gym has a WhatsApp group invite
+          // link, offer to invite the newly added member. Member creation is
+          // already committed and never depends on WhatsApp, so this is purely
+          // a convenience the owner can skip.
           setPendingInvite({ name: payload.name, phone: payload.phone || '' })
         }
       }
@@ -298,13 +320,86 @@ export default function Members() {
     }
   }
 
-  const handleDelete = async () => {
+  // First payment for a member who was just created. The period and the amount
+  // come straight from the form, so the payment form opens pre-filled.
+  const handleFirstPayment = async (values) => {
+    setSubmitting(true)
+    try {
+      await recordPayment({
+        values,
+        memberName: firstPaymentTarget?.member?.name || '',
+        planName: firstPaymentTarget?.period?.planName || '',
+        receiptPrefix: await requireReceiptPrefix(settings.receiptPrefix, 'Members'),
+      })
+      toast.success('First payment recorded')
+      setFirstPaymentTarget(null)
+      reload()
+    } catch (e) {
+      toast.error(e.message || 'Could not save payment')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleArchive = async () => {
+    if (!archiving) return
+    setSubmitting(true)
+    try {
+      await archiveMember(archiving)
+      toast.success(`${archiving.name} marked as left`)
+      setArchiving(null)
+      reload()
+    } catch (e) {
+      toast.error(e.message || 'Could not archive member')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleRestore = async (member) => {
+    setSubmitting(true)
+    try {
+      await restoreMember(member)
+      toast.success(`${member.name} restored`)
+      reload()
+    } catch (e) {
+      toast.error(e.message || 'Could not restore member')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  // The only delete path left, and it is deliberately hard to reach: a member
+  // must be archived first and the Left filter must be open. Used for a
+  // duplicate created by mistake, not for a member who simply left.
+  const handlePermanentDelete = async () => {
     if (!deleting) return
     setSubmitting(true)
     try {
+      // A receipt or a period is a financial record. Deleting the person behind
+      // it would leave money with no owner, so those members stay archived.
+      // Only a duplicate with no history can be removed for good.
+      const [linkedPayments, linkedPeriods] = await Promise.all([
+        listAll('payments', { where: { field: 'memberId', value: deleting.id }, limit: 1 }),
+        listAll('memberships', { where: { field: 'memberId', value: deleting.id }, limit: 1 }),
+      ])
+      if (linkedPayments.length > 0 || linkedPeriods.length > 0) {
+        toast.error(
+          linkedPayments.length > 0
+            ? 'This member has payment history. Keep them archived.'
+            : 'This member has membership history. Keep them archived.'
+        )
+        setDeleting(null)
+        return
+      }
       await removeDoc('members', deleting.id)
-      await logAudit({ action: 'delete', entity: 'members', entityId: deleting.id, details: { name: deleting.name } })
-      toast.success('Member deleted')
+      await logAudit({
+        action: 'delete',
+        entity: 'members',
+        entityId: deleting.id,
+        details: { name: deleting.name },
+      })
+      toast.success('Member deleted permanently')
       setDeleting(null)
       reload()
     } catch (e) {
@@ -349,6 +444,7 @@ export default function Members() {
               {s.label}
             </option>
           ))}
+          <option value="archived">Left (archived)</option>
         </Select>
         <div className="ml-auto">
           <CSVExportButton
@@ -372,9 +468,11 @@ export default function Members() {
             icon={UserPlus}
             title="No members found"
             description={
-              search || status !== 'all'
-                ? 'Try adjusting your search or filters.'
-                : 'Add your first member to get started.'
+              archivedOnly
+                ? 'Members you mark as left appear here. Their history is kept.'
+                : search || status !== 'all'
+                  ? 'Try adjusting your search or filters.'
+                  : 'Add your first member to get started.'
             }
             action={
               canWrite ? (
@@ -436,8 +534,10 @@ export default function Members() {
                             "Expiring Soon" AND frozen, and showing only one of
                             those would hide the other. */}
                         <div className="flex flex-wrap items-center gap-1">
-                          <StatusBadge status={statusById[member.id]} />
-                          <FrozenBadge isFrozen={member.isFrozen} freezeUntil={member.freezeUntil} />
+                          <StatusBadge status={isArchived(member) ? 'archived' : statusById[member.id]} />
+                          {!isArchived(member) && (
+                            <FrozenBadge isFrozen={member.isFrozen} freezeUntil={member.freezeUntil} />
+                          )}
                         </div>
                       </td>
                       <td className="td hidden whitespace-nowrap sm:table-cell" data-label="Joined">
@@ -450,7 +550,7 @@ export default function Members() {
                               <Eye size={16} />
                             </Button>
                           </Link>
-                          {canWrite && (
+                          {canWrite && !isArchived(member) && (
                             <Button
                               variant="ghost"
                               size="icon"
@@ -463,12 +563,33 @@ export default function Members() {
                               <Pencil size={16} />
                             </Button>
                           )}
-                          {canDelete && (
+                          {canDelete && !isArchived(member) && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title="Mark as left"
+                              onClick={() => setArchiving(member)}
+                            >
+                              <Archive size={16} />
+                            </Button>
+                          )}
+                          {canDelete && isArchived(member) && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title="Restore member"
+                              disabled={submitting}
+                              onClick={() => handleRestore(member)}
+                            >
+                              <RotateCcw size={16} />
+                            </Button>
+                          )}
+                          {canDelete && archivedOnly && isArchived(member) && (
                             <Button
                               variant="ghost"
                               size="icon"
                               className="text-red-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10"
-                              title="Delete"
+                              title="Delete permanently"
                               onClick={() => setDeleting(member)}
                             >
                               <Trash2 size={16} />
@@ -498,14 +619,95 @@ export default function Members() {
         onSubmit={handleSubmit}
       />
 
+      <Modal
+        open={Boolean(firstPayment) && !firstPaymentTarget}
+        onClose={() => setFirstPayment(null)}
+        size="sm"
+        title="Member added"
+        subtitle={
+          firstPayment
+            ? `${firstPayment.member.name} is on the ${firstPayment.planName} plan.`
+            : undefined
+        }
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setFirstPayment(null)}>
+              Later
+            </Button>
+            <Button
+              onClick={() => {
+                setFirstPaymentTarget(firstPayment)
+                setFirstPayment(null)
+              }}
+            >
+              Record payment
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3 text-sm">
+          <p className="text-slate-600 dark:text-slate-300">
+            Take the first payment now, while the member is still in front of you. The amount is
+            already filled in.
+          </p>
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-white/10 dark:bg-white/[0.03]">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              First payment due
+            </span>
+            <span className="font-display text-xl font-extrabold tabular-nums text-slate-900 dark:text-white">
+              {formatCurrency(firstPayment?.amount || 0, settings.currency)}
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Choose Later and the amount stays in Outstanding Dues on the dashboard.
+          </p>
+        </div>
+      </Modal>
+
+      <PaymentForm
+        open={Boolean(firstPaymentTarget)}
+        onClose={() => setFirstPaymentTarget(null)}
+        members={[
+          ...members.filter((m) => m.id !== firstPaymentTarget?.member?.id),
+          ...(firstPaymentTarget ? [firstPaymentTarget.member] : []),
+        ]}
+        plans={plans.items}
+        payments={[]}
+        memberships={firstPaymentTarget ? [firstPaymentTarget.period] : []}
+        submitting={submitting}
+        onSubmit={handleFirstPayment}
+        initial={
+          firstPaymentTarget
+            ? {
+                memberId: firstPaymentTarget.member.id,
+                membershipId: firstPaymentTarget.period.id,
+                planId: firstPaymentTarget.period.planId,
+                amount: String(firstPaymentTarget.amount),
+              }
+            : undefined
+        }
+        ptSurcharge={ptSurchargeRef.current}
+      />
+
+      <ConfirmDialog
+        open={Boolean(archiving)}
+        onCancel={() => setArchiving(null)}
+        onConfirm={handleArchive}
+        loading={submitting}
+        title="Mark as left?"
+        message={`${archiving?.name} will be hidden from active lists and reminders. Payments, attendance and history stay, and you can restore them anytime from the Left filter.`}
+        confirmLabel="Mark as left"
+      />
+
       <ConfirmDialog
         open={Boolean(deleting)}
         onCancel={() => setDeleting(null)}
-        onConfirm={handleDelete}
+        onConfirm={handlePermanentDelete}
         loading={submitting}
-        title="Delete member?"
-        message={`This will permanently remove ${deleting?.name}. Payments and attendance history for this member will be kept.`}
-        confirmLabel="Delete member"
+        danger
+        title="Delete permanently?"
+        message={`This removes ${deleting?.name} from the software for good. It cannot be undone. Use it only for a duplicate or a mistaken entry with no payments.`}
+        confirmLabel="Delete permanently"
       />
 
       <ConfirmDialog

@@ -206,20 +206,25 @@ export default function Reports() {
         title="Reports"
         subtitle="Business performance over a date range you choose"
         actions={
-          <>
+          // Three exports on one row on a phone. Stacked full-width buttons
+          // pushed the date range 120px down the screen.
+          <div className="grid w-full grid-cols-2 gap-2 [&>button:last-child]:col-span-2 sm:flex sm:w-auto sm:[&>button:last-child]:col-span-1">
             <CSVExportButton
               label="Members CSV"
+              className="w-full sm:w-auto"
               onExport={() => exportMembersToCsv(members.items, settings)}
             />
             <CSVExportButton
               label="Payments CSV"
+              className="w-full sm:w-auto"
               onExport={() => exportPaymentsToCsv(payments.items, settings)}
             />
             <CSVExportButton
               label="Expenses CSV"
+              className="w-full sm:w-auto"
               onExport={() => exportExpensesToCsv(expenses.items, { timezone: tz })}
             />
-          </>
+          </div>
         }
       />
 

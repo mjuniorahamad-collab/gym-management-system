@@ -149,7 +149,7 @@ export function PaymentForm({ open, onClose, members, plans, payments = [], memb
               </span>
               <span>
                 Remaining due:{' '}
-                <span className={selectedPeriod.due === 0 ? 'font-semibold text-emerald-600' : 'font-semibold'}>
+                <span className={selectedPeriod.due === 0 ? 'font-semibold text-emerald-700 dark:text-emerald-400' : 'font-semibold'}>
                   {selectedPeriod.due === 0 ? 'Paid in full' : formatCurrency(selectedPeriod.due, settings.currency)}
                 </span>
               </span>

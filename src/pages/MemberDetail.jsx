@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
-import { ArrowLeft, CreditCard, LineChart as LineChartIcon, Pencil, Plus, Printer, QrCode, RefreshCcw, ScrollText, Share2, Trash2 } from 'lucide-react'
+import { ArrowLeft, CreditCard, LineChart as LineChartIcon, Pencil, Plus, Printer, QrCode, RefreshCcw, RotateCcw, ScrollText, Share2, Trash2 } from 'lucide-react'
 import { getById, updateDocById } from '@/services/firestore'
 import { recordPayment } from '@/services/payments'
 import { requireReceiptPrefix } from '@/services/receiptPrefixGuard'
@@ -15,6 +15,7 @@ import { addWeightRecord, updateWeightRecord, deleteWeightRecord, setFitnessGoal
 import { useCollection } from '@/hooks/useFirestore'
 import { useOnline } from '@/hooks/useOnline'
 import { logAudit } from '@/services/audit'
+import { restoreMember } from '@/services/memberArchive'
 import { useAuth } from '@/context/AuthContext'
 import { useSettings } from '@/context/SettingsContext'
 import { useToast } from '@/context/ToastContext'
@@ -130,6 +131,20 @@ export default function MemberDetail() {
       active = false
     }
   }, [id])
+
+  const handleRestore = async () => {
+    if (!member) return
+    setSubmitting(true)
+    try {
+      await restoreMember(member)
+      toast.success('Member restored')
+      await reload()
+    } catch (e) {
+      toast.error(e.message || 'Could not restore member')
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   useEffect(() => {
     let active = true
@@ -253,6 +268,8 @@ const canWrite = can('members.write')
   // photo delete to owner/admin (members.delete), so a front desk must not be
   // shown a button that can only end in PERMISSION_DENIED.
   const canRemovePhoto = can('members.delete')
+  // Archive/restore is the same owner/admin decision as a photo delete.
+  const canArchive = can('members.delete')
   // Financial figures on this page are DERIVED from the payments collection.
   // firestore.rules gates payments reads on isFinance() (owner/admin) and App.jsx
   // routes every finance page behind finance.view, so front-desk and trainer get
@@ -604,7 +621,7 @@ return (
             {/* Identity band. The page opens on a face, a name and a status, so a
                 staff member reads the right person at a glance instead of scanning
                 a row of text. Kept to tints and one hairline, not a hero image. */}
-            <div className="bg-gradient-to-br from-indigo-50 via-white to-[#f6ecd0]/70 px-4 pb-4 pt-4 dark:from-indigo-500/10 dark:via-slate-900 dark:to-[#c9a227]/5 sm:px-5 sm:pb-5 sm:pt-5">
+            <div className="bg-gradient-to-br from-indigo-50 via-white to-indigo-100/60 px-4 pb-4 pt-4 dark:from-indigo-500/10 dark:via-slate-900 dark:to-indigo-500/5 sm:px-5 sm:pb-5 sm:pt-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                 <div className="flex items-center gap-4">
                   <div className="rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-900/5 dark:bg-slate-900 dark:ring-white/10">
@@ -620,7 +637,11 @@ return (
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="truncate text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{member.name}</h2>
-                      {status && <StatusBadge status={status} />}
+                      {member.archivedAt ? (
+                        <StatusBadge status="archived" />
+                      ) : (
+                        status && <StatusBadge status={status} />
+                      )}
                     </div>
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
                       {/* A member without an email used to read "No email · 0300…",
@@ -665,7 +686,7 @@ return (
                 {/* Wraps: on a narrow window the four actions used to run past
                     the card edge, which clips them (the card is overflow-hidden). */}
                 <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-                  {canFinanceWrite && (
+                  {canFinanceWrite && !member.archivedAt && (
                     <Button
                       variant="success"
                       size="sm"
@@ -676,7 +697,7 @@ return (
                       <RefreshCcw size={14} /> Renew
                     </Button>
                   )}
-                  {canWrite && (
+                  {canWrite && !member.archivedAt && (
                     <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
                       <Pencil size={14} /> Edit
                     </Button>
@@ -687,6 +708,16 @@ return (
                   <Button variant="outline" size="sm" onClick={() => setShareOpen(true)}>
                     <Share2 size={14} /> Share Summary
                   </Button>
+                  {member.archivedAt && canArchive && (
+                    <Button
+                      variant="success"
+                      size="sm"
+                      disabled={submitting}
+                      onClick={handleRestore}
+                    >
+                      <RotateCcw size={14} /> Restore member
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
@@ -1122,7 +1153,7 @@ return (
           <Card>
             <CardHeader title="Membership summary" />
             <CardBody className="space-y-4">
-              <div className="rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 p-5 text-white">
+              <div className="rounded-xl bg-gradient-to-br from-indigo-400 to-indigo-600 p-5 text-[#0b0d06]">
                 <p className="text-xs font-semibold uppercase tracking-wide text-white/60">Plan</p>
                 <p className="mt-1 text-xl font-bold">{plan?.name || 'No active plan'}</p>
                 {plan && (

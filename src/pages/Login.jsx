@@ -200,10 +200,10 @@ export default function Login() {
   if (pendingOnboarding) {
     return (
       <div className="flex min-h-[100dvh]">
-        <div className="relative hidden flex-1 items-center justify-center overflow-hidden bg-[#0b0c0f] p-12 lg:flex">
-          <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#a5b4fc]/20 blur-3xl" />
+        <div className="relative hidden flex-1 items-center justify-center overflow-hidden bg-[#08090a] p-12 lg:flex">
+          <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#c6f24e]/10 blur-3xl" />
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(80%_80%_at_50%_40%,#000_10%,transparent_75%)]" />
-        <div className="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-[#c9a227]/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-[#e7d5a9]/10 blur-3xl" />
           <div className="relative max-w-md text-white">
             <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
               <Building2 size={28} />
@@ -222,7 +222,7 @@ export default function Login() {
           </div>
           <div className="w-full max-w-sm">
             <div className="mb-8 flex items-center gap-3 lg:hidden">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#818cf8] to-[#6366f1] text-white shadow-glow ring-1 ring-inset ring-white/30">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-indigo-600 text-[#0b0d06] shadow-glow ring-1 ring-inset ring-white/25">
                 <Building2 size={22} />
               </div>
               <div>
@@ -301,10 +301,10 @@ export default function Login() {
   return (
     <div className="flex min-h-[100dvh]">
       {/* Brand panel */}
-      <div className="relative hidden flex-1 items-center justify-center overflow-hidden bg-[#0b0c0f] p-12 lg:flex">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#a5b4fc]/20 blur-3xl" />
+      <div className="relative hidden flex-1 items-center justify-center overflow-hidden bg-[#08090a] p-12 lg:flex">
+        <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#c6f24e]/10 blur-3xl" />
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(80%_80%_at_50%_40%,#000_10%,transparent_75%)]" />
-        <div className="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-[#c9a227]/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-[#e7d5a9]/10 blur-3xl" />
         <motion.div
           initial="hidden"
           animate="show"
@@ -313,7 +313,7 @@ export default function Login() {
         >
           <motion.div
             variants={fadeUp}
-            className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 backdrop-blur"
+            className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-400 to-indigo-600 text-[#0b0d06] shadow-glow ring-1 ring-inset ring-white/30"
           >
             <Dumbbell size={28} />
           </motion.div>
@@ -345,7 +345,7 @@ export default function Login() {
         </div>
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#818cf8] to-[#6366f1] text-white shadow-glow ring-1 ring-inset ring-white/30">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-indigo-600 text-[#0b0d06] shadow-glow ring-1 ring-inset ring-white/25">
               <Dumbbell size={22} />
             </div>
             <div>
@@ -364,7 +364,7 @@ export default function Login() {
               }}
               className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
                 mode === MODE_SIGNIN
-                  ? 'bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900'
+                  ? 'bg-indigo-500 text-[#0b0d06] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]'
                   : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
@@ -378,7 +378,7 @@ export default function Login() {
               }}
               className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
                 mode === MODE_SIGNUP
-                  ? 'bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900'
+                  ? 'bg-indigo-500 text-[#0b0d06] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]'
                   : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >

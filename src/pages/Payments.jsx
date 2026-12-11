@@ -219,7 +219,7 @@ export default function Payments() {
                         <td className="td hidden md:table-cell" data-label="Plan">
                           {plan?.name || membershipPlanName[p.membershipId] || '—'}
                         </td>
-                        <td className="td font-semibold text-emerald-600" data-label="Amount">
+                        <td className="td font-semibold text-emerald-700 dark:text-emerald-400" data-label="Amount">
                           {formatCurrency(p.amount, settings.currency)}
                         </td>
                         <td className="td hidden sm:table-cell" data-label="Method">

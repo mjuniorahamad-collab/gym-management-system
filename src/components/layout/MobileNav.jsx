@@ -31,7 +31,7 @@ export function MobileNav() {
 
   return (
     <nav aria-label="Primary" className="fixed inset-x-2 bottom-0 z-30 pb-safe lg:hidden">
-      <div className="mx-auto flex max-w-lg items-stretch gap-1 rounded-xl border border-slate-200/80 bg-white/95 p-1.5 shadow-[0_18px_40px_-20px_rgba(18,19,22,0.45)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#0b0c0f]/95">
+      <div className="mx-auto flex max-w-lg items-stretch gap-1 rounded-xl border border-slate-200/80 bg-white/95 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_18px_40px_-20px_rgba(18,19,22,0.45)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#0f1112]/95 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-20px_rgba(0,0,0,0.9)]">
         {items.map((item) => {
           const Icon = item.icon
           return (
@@ -43,7 +43,7 @@ export function MobileNav() {
                 clsx(
                   'flex min-h-[3rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors',
                   isActive
-                    ? 'text-indigo-700 dark:text-indigo-300'
+                    ? 'text-indigo-700 dark:text-indigo-400'
                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 )
               }
@@ -55,7 +55,7 @@ export function MobileNav() {
                     <motion.span
                       layoutId="mobile-nav-active"
                       transition={reduce ? { duration: 0 } : springSnappy}
-                      className="flex h-8 w-11 items-center justify-center rounded-lg bg-indigo-500 text-white shadow-[0_10px_22px_-12px_rgba(99,102,241,0.9)]"
+                      className="flex h-8 w-11 items-center justify-center rounded-lg bg-indigo-500 text-[#0b0d06] shadow-[0_10px_22px_-14px_rgba(198,242,78,0.95)]"
                     >
                       <Icon size={18} strokeWidth={2.4} />
                     </motion.span>

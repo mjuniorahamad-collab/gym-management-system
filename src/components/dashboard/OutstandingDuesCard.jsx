@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ChevronDown, ChevronUp, Wallet } from 'lucide-react'
@@ -15,6 +15,9 @@ import { formatCurrency } from '@/utils/formatters'
 
 export function OutstandingDuesCard({ rows = [], totalDue = 0, count = 0, settings, canWrite, onRecord }) {
   const [expanded, setExpanded] = useState(true)
+  // One row open at a time: the detail panel is read while comparing members,
+  // and a list where every panel can stay open turns into a second table.
+  const [openId, setOpenId] = useState(null)
   const currency = settings?.currency
   const { fadeUp } = useMotionVariants()
 
@@ -49,17 +52,17 @@ export function OutstandingDuesCard({ rows = [], totalDue = 0, count = 0, settin
           initial="hidden"
           animate="show"
           variants={staggerContainer(0.09, 0.05)}
-          className="flex flex-wrap items-center gap-x-10 gap-y-3 border-b border-amber-200/60 bg-gradient-to-r from-amber-50 via-amber-50/60 to-transparent px-5 py-5 dark:border-amber-500/15 dark:from-amber-500/10 dark:via-amber-500/5 dark:to-transparent"
+          className="flex flex-wrap items-center gap-x-10 gap-y-3 border-b border-slate-200 bg-slate-50/70 px-5 py-5 dark:border-slate-800 dark:bg-white/[0.02]"
         >
           <motion.div variants={fadeUp} className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg shadow-amber-500/30 ring-1 ring-inset ring-white/25">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/25">
               <Wallet size={18} />
             </div>
             <div>
               <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 Total outstanding due
               </p>
-              <p className="font-display text-3xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white">
+              <p className="font-display text-3xl font-bold tracking-tight tabular-nums text-amber-700 dark:text-amber-300">
                 <CountUp
                   value={totalDue}
                   format={(v) => formatCurrency(v, currency)}
@@ -99,13 +102,29 @@ export function OutstandingDuesCard({ rows = [], totalDue = 0, count = 0, settin
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {rows.map((r) => (
+                {rows.map((r) => {
+                  const isOpen = openId === r.member.id
+                  const toggle = () => setOpenId(isOpen ? null : r.member.id)
+                  return (
+                  <Fragment key={r.member.id}>
                   <tr
-                    key={r.member.id}
-                    className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                    className="cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                    onClick={toggle}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        toggle()
+                      }
+                    }}
+                    tabIndex={0}
+                    aria-expanded={isOpen}
                   >
                     <td className="td" data-primary>
-                      <Link to={`/members/${r.member.id}`} className="flex items-center gap-3">
+                      <Link
+                        to={`/members/${r.member.id}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="flex items-center gap-3"
+                      >
                         <MemberPhoto member={r.member} size="sm" />
                         <div className="min-w-0">
                           <p className="truncate font-medium text-slate-900 dark:text-slate-100">
@@ -124,7 +143,7 @@ export function OutstandingDuesCard({ rows = [], totalDue = 0, count = 0, settin
                       {formatCurrency(r.planAmount, currency)}
                     </td>
                     <td
-                      className="td hidden whitespace-nowrap text-emerald-600 sm:table-cell"
+                      className="td hidden whitespace-nowrap text-emerald-700 dark:text-emerald-400 sm:table-cell"
                       data-label="Paid"
                     >
                       {formatCurrency(r.totalPaid, currency)}
@@ -132,7 +151,12 @@ export function OutstandingDuesCard({ rows = [], totalDue = 0, count = 0, settin
                     <td className="td whitespace-nowrap font-semibold text-rose-600" data-label="Remaining due">
                       {formatCurrency(r.dueAmount, currency)}
                     </td>
-                    <td className="td" data-actions>
+                    <td
+                      className="td"
+                      data-actions
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    >
                       <div className="flex justify-end">
                         {canWrite && (
                           <Button
@@ -147,7 +171,47 @@ export function OutstandingDuesCard({ rows = [], totalDue = 0, count = 0, settin
                       </div>
                     </td>
                   </tr>
-                ))}
+                  {isOpen && (
+                    <tr>
+                      <td colSpan={6} className="px-5 py-3">
+                        <div className="flex flex-wrap gap-x-8 gap-y-2 text-xs">
+                          <div>
+                            <p className="text-slate-400">Plan</p>
+                            <p className="mt-0.5 font-medium text-slate-700 dark:text-slate-200">
+                              {r.plan.name}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-slate-400">Membership total</p>
+                            <p className="mt-0.5 font-medium tabular-nums text-slate-700 dark:text-slate-200">
+                              {formatCurrency(r.planAmount, currency)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-slate-400">Paid so far</p>
+                            <p className="mt-0.5 font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
+                              {formatCurrency(r.totalPaid, currency)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-slate-400">Remaining</p>
+                            <p className="mt-0.5 font-medium tabular-nums text-rose-600 dark:text-rose-400">
+                              {formatCurrency(r.dueAmount, currency)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-slate-400">Phone</p>
+                            <p className="mt-0.5 font-medium text-slate-700 dark:text-slate-200">
+                              {r.member.phone || '—'}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
+                  )
+                })}
               </tbody>
             </table>
           </div>

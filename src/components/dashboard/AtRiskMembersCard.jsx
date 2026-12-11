@@ -76,9 +76,9 @@ export function AtRiskMembersCard({
       />
 
       <CardBody className="p-0">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-slate-200 bg-rose-50/60 px-5 py-4 dark:border-slate-800 dark:bg-rose-500/5">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-slate-200 bg-slate-50/70 px-5 py-4 dark:border-slate-800 dark:bg-white/[0.02]">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/20">
               <ShieldAlert size={18} />
             </div>
             <div>

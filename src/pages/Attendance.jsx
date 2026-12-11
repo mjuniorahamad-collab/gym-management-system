@@ -17,6 +17,7 @@ import { Spinner } from '@/components/ui/Spinner'
 import { StatCard } from '@/components/charts/StatCard'
 import { formatDateTime, formatNumber } from '@/utils/formatters'
 import { attendanceDay, isOpenSession } from '@/utils/attendance'
+import { isArchived } from '@/utils/memberArchive'
 
 export default function Attendance() {
   const { can } = useAuth()
@@ -72,11 +73,14 @@ export default function Attendance() {
   )
 
   const filteredMembers = useMemo(() => {
+    // A member marked as left is not offered for check-in. Their past attendance
+    // and live session still render, because memberMap keeps every member.
+    const candidates = members.filter((m) => !isArchived(m))
     const q = search.trim().toLowerCase()
-    if (!q) return members.slice(0, 8)
+    if (!q) return candidates.slice(0, 8)
     // Guarded: a legacy or partially written member document without a name
     // would otherwise throw here and take the whole quick check-in card down.
-    return members
+    return candidates
       .filter(
         (m) =>
           String(m.name || '').toLowerCase().includes(q) ||
@@ -101,6 +105,10 @@ export default function Attendance() {
   // the scanned ID in the field when the write fails.
   const handleCheckIn = async (memberId) => {
     if (!memberId || !canWrite) return false
+    if (isArchived(memberMap[memberId])) {
+      toast.error('This member has left the gym')
+      return false
+    }
     if (checkInsInFlight.current.has(memberId)) return false
     // Fast client-side guard for the common case, using the loaded collection.
     // It is NOT the duplicate check: this subscription can lag, so the
