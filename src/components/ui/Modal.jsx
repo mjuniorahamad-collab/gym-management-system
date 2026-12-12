@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import clsx from 'clsx'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { X } from 'lucide-react'
@@ -39,7 +40,12 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
 
   // AnimatePresence keeps the panel mounted long enough to play its exit, so a
   // dialog no longer disappears in a single frame.
-  return (
+  //
+  // The dialog is portaled to <body>: the routed <main> animates a transform,
+  // and a transformed ancestor becomes the containing block for position:fixed.
+  // Without the portal a phone sheet anchors to the bottom of the page content
+  // instead of the screen, so it can end below the visible area.
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -102,6 +108,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   )
 }

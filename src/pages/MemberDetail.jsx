@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
-import { ArrowLeft, CreditCard, LineChart as LineChartIcon, Pencil, Plus, Printer, QrCode, RefreshCcw, ScrollText, Share2, Trash2 } from 'lucide-react'
+import { ArrowLeft, Copy, CreditCard, Link2, LineChart as LineChartIcon, Pencil, Plus, Printer, QrCode, RefreshCcw, RotateCcw, ScrollText, Share2, Trash2 } from 'lucide-react'
 import { getById, updateDocById } from '@/services/firestore'
 import { recordPayment } from '@/services/payments'
 import { requireReceiptPrefix } from '@/services/receiptPrefixGuard'
@@ -15,6 +15,8 @@ import { addWeightRecord, updateWeightRecord, deleteWeightRecord, setFitnessGoal
 import { useCollection } from '@/hooks/useFirestore'
 import { useOnline } from '@/hooks/useOnline'
 import { logAudit } from '@/services/audit'
+import { restoreMember } from '@/services/memberArchive'
+import { ensureMemberLink, getMemberLink, revokeMemberLink } from '@/services/memberLinks'
 import { useAuth } from '@/context/AuthContext'
 import { useSettings } from '@/context/SettingsContext'
 import { useToast } from '@/context/ToastContext'
@@ -44,6 +46,13 @@ import { formatCurrency, formatDate, formatDateTime } from '@/utils/formatters'
 import { getCurrentMembershipExpiry, getDaysRemaining } from '@/utils/membership'
 import { computeMemberLedger } from '@/utils/dues'
 import { gymDayKey, gymTodayKey } from '@/utils/gymTime'
+import {
+  attendanceSourceLabel,
+  formatDuration,
+  isOpenSession,
+  sessionDurationMs,
+} from '@/utils/attendance'
+import { memberLinkUrl } from '@/utils/memberLink'
 import { PAYMENT_STATUS_LABELS } from '@/utils/renewal'
 import { ptSurchargeSchema } from '@/schemas/validationSchemas'
 
@@ -79,6 +88,9 @@ export default function MemberDetail() {
   const [applyPtToCurrent, setApplyPtToCurrent] = useState(false)
   const [ptOverrideInput, setPtOverrideInput] = useState('')
   const [whatsAppLink, setWhatsAppLink] = useState('')
+  const [selfLink, setSelfLink] = useState(null)
+  const [selfLinkBusy, setSelfLinkBusy] = useState(false)
+  const [selfLinkRevokeOpen, setSelfLinkRevokeOpen] = useState(false)
 
   const plans = useCollection('membershipPlans')
   const payments = useCollection('payments')
@@ -125,6 +137,73 @@ export default function MemberDetail() {
       .catch(() => {
         // Kept at 0 (regular) on read failure; surfaced via the toggle path.
         if (active) setPtSurcharge(0)
+      })
+    return () => {
+      active = false
+    }
+  }, [id])
+
+  const handleRestore = async () => {
+    if (!member) return
+    setSubmitting(true)
+    try {
+      await restoreMember(member)
+      toast.success('Member restored')
+      await reload()
+    } catch (e) {
+      toast.error(e.message || 'Could not restore member')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleCreateSelfLink = async () => {
+    if (!member) return
+    setSelfLinkBusy(true)
+    try {
+      const link = await ensureMemberLink({ memberId: id, memberName: member.name })
+      setSelfLink(link)
+      toast.success('Check-in link ready')
+    } catch (e) {
+      toast.error(e.message || 'Could not create the link')
+    } finally {
+      setSelfLinkBusy(false)
+    }
+  }
+
+  const handleCopySelfLink = async () => {
+    if (!selfLink?.token) return
+    try {
+      if (!navigator?.clipboard?.writeText) throw new Error('no clipboard')
+      await navigator.clipboard.writeText(memberLinkUrl(selfLink.token))
+      toast.success('Link copied')
+    } catch {
+      toast.error('Could not copy. Select the link and copy it.')
+    }
+  }
+
+  const handleRevokeSelfLink = async () => {
+    setSelfLinkBusy(true)
+    try {
+      await revokeMemberLink(id)
+      setSelfLink(null)
+      setSelfLinkRevokeOpen(false)
+      toast.success('Link revoked')
+    } catch (e) {
+      toast.error(e.message || 'Could not revoke the link')
+    } finally {
+      setSelfLinkBusy(false)
+    }
+  }
+
+  useEffect(() => {
+    let active = true
+    getMemberLink(id)
+      .then((link) => {
+        if (active) setSelfLink(link)
+      })
+      .catch(() => {
+        if (active) setSelfLink(null)
       })
     return () => {
       active = false
@@ -253,6 +332,8 @@ const canWrite = can('members.write')
   // photo delete to owner/admin (members.delete), so a front desk must not be
   // shown a button that can only end in PERMISSION_DENIED.
   const canRemovePhoto = can('members.delete')
+  // Archive/restore is the same owner/admin decision as a photo delete.
+  const canArchive = can('members.delete')
   // Financial figures on this page are DERIVED from the payments collection.
   // firestore.rules gates payments reads on isFinance() (owner/admin) and App.jsx
   // routes every finance page behind finance.view, so front-desk and trainer get
@@ -604,7 +685,7 @@ return (
             {/* Identity band. The page opens on a face, a name and a status, so a
                 staff member reads the right person at a glance instead of scanning
                 a row of text. Kept to tints and one hairline, not a hero image. */}
-            <div className="bg-gradient-to-br from-indigo-50 via-white to-emerald-50/70 px-4 pb-4 pt-4 dark:from-indigo-500/10 dark:via-slate-900 dark:to-emerald-500/5 sm:px-5 sm:pb-5 sm:pt-5">
+            <div className="bg-gradient-to-br from-indigo-50 via-white to-indigo-100/60 px-4 pb-4 pt-4 dark:from-indigo-500/10 dark:via-slate-900 dark:to-indigo-500/5 sm:px-5 sm:pb-5 sm:pt-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                 <div className="flex items-center gap-4">
                   <div className="rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-900/5 dark:bg-slate-900 dark:ring-white/10">
@@ -620,7 +701,11 @@ return (
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="truncate text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{member.name}</h2>
-                      {status && <StatusBadge status={status} />}
+                      {member.archivedAt ? (
+                        <StatusBadge status="archived" />
+                      ) : (
+                        status && <StatusBadge status={status} />
+                      )}
                     </div>
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
                       {/* A member without an email used to read "No email · 0300…",
@@ -665,7 +750,7 @@ return (
                 {/* Wraps: on a narrow window the four actions used to run past
                     the card edge, which clips them (the card is overflow-hidden). */}
                 <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-                  {canFinanceWrite && (
+                  {canFinanceWrite && !member.archivedAt && (
                     <Button
                       variant="success"
                       size="sm"
@@ -676,7 +761,7 @@ return (
                       <RefreshCcw size={14} /> Renew
                     </Button>
                   )}
-                  {canWrite && (
+                  {canWrite && !member.archivedAt && (
                     <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
                       <Pencil size={14} /> Edit
                     </Button>
@@ -687,6 +772,16 @@ return (
                   <Button variant="outline" size="sm" onClick={() => setShareOpen(true)}>
                     <Share2 size={14} /> Share Summary
                   </Button>
+                  {member.archivedAt && canArchive && (
+                    <Button
+                      variant="success"
+                      size="sm"
+                      disabled={submitting}
+                      onClick={handleRestore}
+                    >
+                      <RotateCcw size={14} /> Restore member
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
@@ -944,6 +1039,86 @@ return (
 
               {tab === 'attendance' && (
                 <div className="overflow-hidden">
+                  {canWrite && (
+                    <div className="border-b border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-900/30">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-[12rem] flex-1">
+                          <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                            <Link2 size={14} /> Member check-in link
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                            Send this link to the member&apos;s phone. They can check in and out from it.
+                          </p>
+                        </div>
+                        {!selfLink && (
+                          <Button
+                            size="sm"
+                            onClick={handleCreateSelfLink}
+                            loading={selfLinkBusy}
+                            disabled={!online}
+                            title={online ? undefined : 'Unavailable while offline'}
+                          >
+                            Create link
+                          </Button>
+                        )}
+                      </div>
+
+                      {selfLink?.token && (
+                        <div className="mt-3 space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Input
+                              readOnly
+                              aria-label="Member check-in link"
+                              className="min-w-[12rem] flex-1 text-xs"
+                              value={memberLinkUrl(selfLink.token)}
+                              onFocus={(e) => e.target.select()}
+                            />
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={handleCopySelfLink}
+                              disabled={!online}
+                            >
+                              <Copy size={14} /> Copy
+                            </Button>
+                            {!selfLinkRevokeOpen ? (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => setSelfLinkRevokeOpen(true)}
+                                disabled={!online}
+                              >
+                                Revoke
+                              </Button>
+                            ) : (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="danger"
+                                  onClick={handleRevokeSelfLink}
+                                  loading={selfLinkBusy}
+                                >
+                                  Confirm revoke
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => setSelfLinkRevokeOpen(false)}
+                                >
+                                  Cancel
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {selfLinkRevokeOpen
+                              ? 'The old link stops working immediately. Create a new one after this.'
+                              : 'Anyone with this link can check this member in and out. Share it only with the member.'}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {memberAttendance.length === 0 ? (
                     <EmptyState icon={ScrollText} title="No attendance recorded" />
                   ) : (
@@ -954,6 +1129,7 @@ return (
                             <th className="th">Date</th>
                             <th className="th">Check-in</th>
                             <th className="th">Check-out</th>
+                            <th className="th">Time in gym</th>
                             <th className="th">Source</th>
                           </tr>
                         </thead>
@@ -967,10 +1143,15 @@ return (
                                 {formatDateTime(a.checkIn)}
                               </td>
                               <td className="td whitespace-nowrap" data-label="Check-out">
-                                {a.checkOut ? formatDateTime(a.checkOut) : '—'}
+                                {a.checkOut ? formatDateTime(a.checkOut) : isOpenSession(a) ? 'In gym' : '—'}
+                              </td>
+                              <td className="td whitespace-nowrap" data-label="Time in gym">
+                                {formatDuration(sessionDurationMs(a, new Date()))}
                               </td>
                               <td className="td" data-label="Source">
-                                <Badge tone="neutral">{a.source === 'qr' ? 'QR' : 'Manual'}</Badge>
+                                <Badge tone={a.source === 'qr' || a.source === 'kiosk' ? 'indigo' : 'neutral'}>
+                                  {attendanceSourceLabel(a.source)}
+                                </Badge>
                               </td>
                             </tr>
                           ))}
@@ -1122,11 +1303,11 @@ return (
           <Card>
             <CardHeader title="Membership summary" />
             <CardBody className="space-y-4">
-              <div className="rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-600 p-5 text-white">
-                <p className="text-xs font-semibold uppercase tracking-wide text-white/70">Plan</p>
+              <div className="rounded-xl bg-gradient-to-br from-indigo-400 to-indigo-600 p-5 text-[#0b0d06]">
+                <p className="text-xs font-semibold uppercase tracking-wide text-white/60">Plan</p>
                 <p className="mt-1 text-xl font-bold">{plan?.name || 'No active plan'}</p>
                 {plan && (
-                  <p className="mt-2 text-sm text-white/85">
+                  <p className="mt-2 text-sm text-white/75">
                     {formatCurrency(plan.price, settings.currency)} · {plan.durationDays} days
                   </p>
                 )}

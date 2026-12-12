@@ -9,14 +9,14 @@ export function getTooltipThemeStyle(theme) {
   const dark = theme === 'dark'
   return {
     contentStyle: {
-      background: dark ? '#0f172a' : '#ffffff',
-      border: dark ? '1px solid #334155' : '1px solid #e2e8f0',
+      background: dark ? '#15181a' : '#ffffff',
+      border: dark ? '1px solid #2a3032' : '1px solid #e0e4d6',
       borderRadius: 10,
-      color: dark ? '#f1f5f9' : '#0f172a',
-      boxShadow: dark ? '0 4px 14px rgba(0, 0, 0, 0.45)' : '0 4px 14px rgba(15, 23, 42, 0.12)',
+      color: dark ? '#f2f5ef' : '#11150e',
+      boxShadow: dark ? '0 12px 28px -16px rgba(0, 0, 0, 0.8)' : '0 12px 28px -18px rgba(12, 16, 8, 0.35)',
       fontSize: 13,
     },
-    itemStyle: { color: dark ? '#f1f5f9' : '#0f172a' },
-    labelStyle: { color: dark ? '#f1f5f9' : '#0f172a' },
+    itemStyle: { color: dark ? '#f2f5ef' : '#11150e' },
+    labelStyle: { color: dark ? '#f2f5ef' : '#11150e' },
   }
 }

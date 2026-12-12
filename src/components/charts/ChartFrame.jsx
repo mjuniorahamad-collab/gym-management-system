@@ -26,9 +26,15 @@ export function ChartFrame({ title, description, columns, rows, children }) {
         <tbody>
           {rows.map((row, i) => (
             <tr key={i}>
-              {columns.map((c, ci) => (
-                <td key={c}>{ci === 0 ? <th scope="row">{row[c]}</th> : row[c]}</td>
-              ))}
+              {columns.map((c, ci) =>
+                ci === 0 ? (
+                  <th key={c} scope="row">
+                    {row[c]}
+                  </th>
+                ) : (
+                  <td key={c}>{row[c]}</td>
+                )
+              )}
             </tr>
           ))}
         </tbody>

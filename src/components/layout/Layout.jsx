@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
@@ -7,13 +7,32 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { backfillMemberNumbers } from '@/services/memberNumbers'
 import { OfflineActionsNotice } from '@/components/ui/OfflineActionsNotice'
 
-const LayoutContext = createContext({ sidebarOpen: false, setSidebarOpen: () => {} })
+const LayoutContext = createContext({
+  sidebarOpen: false,
+  setSidebarOpen: () => {},
+})
 export const useLayout = () => useContext(LayoutContext)
 
 let backfillStarted = false
 
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  // Desktop icon rail with hover-expand. The rail stays on screen at 76px so
+  // every destination is one icon away; hovering it slides out the full width
+  // as an overlay, and leaving slides it back to the icons. The page keeps its
+  // 76px offset throughout, so nothing reflows while the rail opens.
+  const [expanded, setExpanded] = useState(false)
+  const openTimer = useRef(null)
+  const closeTimer = useRef(null)
+
+  useEffect(
+    () => () => {
+      clearTimeout(openTimer.current)
+      clearTimeout(closeTimer.current)
+    },
+    []
+  )
   const { pathname } = useLocation()
   const reduce = useReducedMotion()
 
@@ -26,11 +45,42 @@ export function Layout() {
       .catch(() => {})
   }, [])
 
+  const revealSidebar = () => {
+    clearTimeout(closeTimer.current)
+    clearTimeout(openTimer.current)
+    if (expanded) return
+    openTimer.current = setTimeout(() => setExpanded(true), 100)
+  }
+
+  const scheduleHide = () => {
+    clearTimeout(openTimer.current)
+    closeTimer.current = setTimeout(() => setExpanded(false), 240)
+  }
+
+  // Escape closes the expanded rail, the same as moving the pointer away.
+  useEffect(() => {
+    if (!expanded) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setExpanded(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [expanded])
+
   return (
-    <LayoutContext.Provider value={{ sidebarOpen, setSidebarOpen }}>
-      <div className="flex min-h-screen">
+    <LayoutContext.Provider
+      value={{
+        sidebarOpen,
+        setSidebarOpen,
+        expanded,
+        revealSidebar,
+        scheduleHide,
+        collapseSidebar: () => setExpanded(false),
+      }}
+    >
+      <div className="flex min-h-screen bg-[#f3f5ee] dark:bg-[#08090a]">
         <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
+        <div className="flex min-w-0 flex-1 flex-col lg:pl-[4.75rem]">
           <Topbar />
           {/* Renders nothing while online. When offline it says why the money
               actions on whatever page is open are disabled. */}

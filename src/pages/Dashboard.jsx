@@ -12,7 +12,6 @@ import {
   TrendingUp,
   UserPlus,
   Users,
-  Wallet,
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useAuth } from '@/context/AuthContext'
@@ -23,8 +22,6 @@ import { loadSampleData } from '@/services/seedService'
 import { recordPayment } from '@/services/payments'
 import { requireReceiptPrefix } from '@/services/receiptPrefixGuard'
 import { getPtSurcharge } from '@/services/pt'
-import { CountUp } from '@/motion/CountUp'
-import { staggerContainer, useMotionVariants } from '@/motion/presets'
 import { StatCard } from '@/components/charts/StatCard'
 import { RevenueChart } from '@/components/charts/RevenueChart'
 import { MembersTrendChart } from '@/components/charts/MembersTrendChart'
@@ -43,7 +40,6 @@ import { Badge, StatusBadge } from '@/components/ui/Badge'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Tabs } from '@/components/ui/Tabs'
 import { TableSkeleton } from '@/components/ui/Skeleton'
-import { PageHeader } from '@/components/layout/PageHeader'
 import { formatCurrency, formatDate, formatDateTime, formatNumber } from '@/utils/formatters'
 import { safeLoadMessage } from '@/utils/loadErrors'
 import { parseDate, addDays } from '@/utils/dateHelpers'
@@ -58,6 +54,7 @@ import { getCurrentMembershipExpiry, getDaysRemaining, getExpiryBucket, matchesE
 import { computeMemberFinanceRollups } from '@/utils/dues'
 import { countActiveMembers } from '@/utils/memberStatus'
 import { buildAtRiskMembers } from '@/utils/churnRisk'
+import { isArchived } from '@/utils/memberArchive'
 import { countFollowUps } from '@/utils/leads'
 
 const MAX_EXPIRING_ROWS = 50
@@ -83,7 +80,6 @@ export default function Dashboard() {
   const { can, profile } = useAuth()
   const { settings, timezone } = useSettings()
   const toast = useToast()
-  const { fadeUp } = useMotionVariants()
 
   const [expiryFilter, setExpiryFilter] = useState('all')
   const [renewTarget, setRenewTarget] = useState(null)
@@ -141,6 +137,9 @@ export default function Dashboard() {
     () => Object.fromEntries(members.items.map((m) => [m.id, m])),
     [members.items]
   )
+  // Members marked as left drop out of the daily dashboard: counts, renewals and
+  // at-risk prompts. Their history and unpaid dues stay in the data.
+  const liveMembers = useMemo(() => members.items.filter((m) => !isArchived(m)), [members.items])
 
   // One ledger pass feeds both the dues card and the origin-period banner.
   // These used to be two separate memos calling computeMemberLedger with
@@ -166,7 +165,7 @@ export default function Dashboard() {
 
   const expiringRows = useMemo(() => {
     const rows = []
-    for (const member of members.items) {
+    for (const member of liveMembers) {
       const plan = planMap[member.membershipPlanId]
       const expiry = getCurrentMembershipExpiry(member, plan, memberships.items, { timezone, freezes: freezes.items })
       if (!expiry) continue
@@ -180,14 +179,14 @@ export default function Dashboard() {
       return String(a.member.name || '').localeCompare(String(b.member.name || ''))
     })
     return rows
-  }, [members.items, planMap, memberships.items, timezone, freezes.items])
+  }, [liveMembers, planMap, memberships.items, timezone, freezes.items])
 
   // Churn / at-risk list. Reuses the dues rollup above, so the dashboard does
   // not walk every member ledger a second time just for dues aging.
   const atRisk = useMemo(
     () =>
       buildAtRiskMembers({
-        members: members.items,
+        members: liveMembers,
         plans: plans.items,
         memberships: memberships.items,
         freezes: freezes.items,
@@ -196,7 +195,7 @@ export default function Dashboard() {
         timezone,
       }),
     [
-      members.items,
+      liveMembers,
       plans.items,
       memberships.items,
       freezes.items,
@@ -231,7 +230,7 @@ export default function Dashboard() {
     // missing on newer members and stale after a renewal. Reading it here made
     // "Active members" show 0 for a gym full of current memberships.
     const activeMembers = countActiveMembers({
-      members: members.items,
+      members: liveMembers,
       memberships: memberships.items,
       freezes: freezes.items,
       timezone,
@@ -256,14 +255,14 @@ export default function Dashboard() {
     ).length
 
     return {
-      totalMembers: members.items.length,
+      totalMembers: liveMembers.length,
       activeMembers,
       monthlyIncome,
       monthlyExpense,
       todayCheckIns,
     }
   }, [
-    members.items,
+    liveMembers,
     memberships.items,
     freezes.items,
     payments.items,
@@ -298,6 +297,20 @@ export default function Dashboard() {
       ),
       newMembers: members.items.filter((m) => gymMonthKey(m.joinDate, timezone) === key).length,
     }))
+  }, [members.items, timezone])
+
+  // Members on the books at the end of each of the last six months. Counted
+  // from join dates, so the headline number gets a real trend without a new
+  // query or a second source of truth.
+  const membersSpark = useMemo(() => {
+    const months = gymLastNMonthKeys(6, timezone)
+    return months.map(
+      (key) =>
+        members.items.filter((m) => {
+          const joined = gymMonthKey(m.joinDate, timezone)
+          return joined && joined <= key
+        }).length
+    )
   }, [members.items, timezone])
 
   const expensePie = useMemo(() => {
@@ -397,124 +410,81 @@ export default function Dashboard() {
         </div>
       )}
 
-      <PageHeader
-        title="Dashboard"
-        subtitle="Overview of your gym at a glance."
-        actions={
-          import.meta.env.DEV && members.items.length === 0 && can('seed.data') ? (
-            <Button onClick={handleLoadSample}>
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/70 p-4 shadow-card sm:p-6 dark:border-white/[0.07] dark:bg-white/[0.02]">
+        {/* Hero texture, no photo: a lime wash in the top-left, a fading grid on
+            the right, and a ghosted dumbbell. All three are paint, so the
+            header still loads in one frame on a phone. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_120%_at_0%_0%,rgba(198,242,78,0.12),transparent_62%)]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(15,17,18,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,17,18,0.05)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(70%_100%_at_85%_20%,#000,transparent_72%)] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)]"
+        />
+        <Dumbbell
+          aria-hidden="true"
+          strokeWidth={1}
+          className="pointer-events-none absolute -bottom-10 -right-8 h-44 w-44 text-slate-900/[0.035] dark:text-white/[0.045] sm:h-52 sm:w-52"
+        />
+        <div className="relative flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-700 dark:text-indigo-300">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-500 opacity-70" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-indigo-500" />
+              </span>
+              Live
+            </span>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+              {gymDateLabel}
+            </p>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-600 dark:border-white/10 dark:text-slate-300">
+              <ClipboardCheck size={12} />
+              <span className="tabular-nums">{formatNumber(stats.todayCheckIns)}</span> check-ins
+            </span>
+          </div>
+          <h1 className="mt-3 break-words font-display text-[28px] font-extrabold uppercase leading-[0.95] tracking-[-0.02em] text-slate-900 dark:text-white sm:text-4xl">
+            {settings.gymName ||
+              (profile?.name ? `Welcome back, ${String(profile.name).split(' ')[0]}` : 'Your gym')}
+          </h1>
+          <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
+            {settings.tagline || 'Everything happening at your gym today, in one place.'}
+          </p>
+          </div>
+          {import.meta.env.DEV && members.items.length === 0 && can('seed.data') && (
+            <Button variant="outline" onClick={handleLoadSample}>
               <Sparkles size={16} /> Load sample data
             </Button>
-          ) : undefined
-        }
-      />
-
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#100e2b] p-5 text-white shadow-[0_40px_80px_-40px_rgba(49,46,129,0.95)] ring-1 ring-inset ring-white/10 sm:p-8">
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,#312e81_0%,#4f46e5_45%,#6d28d9_100%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:52px_52px] [mask-image:radial-gradient(120%_100%_at_100%_0%,#000_15%,transparent_72%)]" />
-        <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-white/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-emerald-300/25 blur-3xl" />
-        <motion.div
-          initial="hidden"
-          animate="show"
-          variants={staggerContainer(0.07)}
-          className="relative flex flex-wrap items-end justify-between gap-4"
-        >
-          <div className="min-w-0">
-            <motion.div variants={fadeUp} className="flex items-center gap-2.5">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-300" />
-              </span>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/75">
-                {gymDateLabel}
-              </p>
-            </motion.div>
-            <motion.h2
-              variants={fadeUp}
-              className="mt-3 max-w-xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl"
-            >
-              {settings.gymName ||
-                (profile?.name ? `Welcome back, ${String(profile.name).split(' ')[0]}` : 'Your gym')}
-            </motion.h2>
-            <motion.p variants={fadeUp} className="mt-2 max-w-md text-sm text-white/75">
-              {settings.tagline || 'Everything happening at your gym today, in one place.'}
-            </motion.p>
-          </div>
-          <motion.div
-            variants={fadeUp}
-            className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-wrap"
-          >
-            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md sm:min-w-[7.5rem] sm:flex-none">
-              <div className="flex items-center gap-1.5 text-white/70">
-                <ClipboardCheck size={12} />
-                <p className="text-[10px] font-semibold uppercase tracking-wider">Check-ins today</p>
-              </div>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums">
-                <CountUp value={stats.todayCheckIns} format={formatNumber} duration={1} delay={0.3} />
-              </p>
-            </div>
-            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md sm:min-w-[7.5rem] sm:flex-none">
-              <div className="flex items-center gap-1.5 text-white/70">
-                <Users size={12} />
-                <p className="text-[10px] font-semibold uppercase tracking-wider">Members</p>
-              </div>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums">
-                <CountUp value={stats.totalMembers} format={formatNumber} duration={1} delay={0.4} />
-              </p>
-            </div>
-            {canFinance && (
-              <div className="col-span-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md sm:col-span-1 sm:min-w-[7.5rem] sm:flex-none">
-                <div className="flex items-center gap-1.5 text-white/70">
-                  <Wallet size={12} />
-                  <p className="text-[10px] font-semibold uppercase tracking-wider">Outstanding</p>
-                </div>
-                <p className="mt-1 font-display text-2xl font-bold tabular-nums">
-                  <CountUp
-                    value={dues.totalDue}
-                    format={(v) => formatCurrency(v, settings.currency)}
-                    duration={1.1}
-                    delay={0.45}
-                  />
-                </p>
-              </div>
-            )}
-          </motion.div>
-        </motion.div>
+          )}
+        </div>
       </div>
 
       {leadFollowUps.today + leadFollowUps.overdue > 0 && (
         <Link
           to="/leads"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/15"
+          className="group flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 transition-colors hover:border-amber-400 hover:bg-amber-100/70 dark:border-amber-400/30 dark:bg-amber-400/[0.07] dark:text-amber-200 dark:hover:border-amber-400/50 dark:hover:bg-amber-400/[0.11]"
         >
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
               <UserPlus size={17} />
             </div>
             <div>
-              <p className="text-sm font-semibold">Lead follow-ups due</p>
-              <p className="text-xs text-amber-800/80 dark:text-amber-200/80">
+              <p className="text-[13px] font-bold uppercase tracking-[0.1em]">Lead follow-ups due</p>
+              <p className="text-xs text-amber-800/80 dark:text-amber-200/70">
                 {leadFollowUps.today} due today · {leadFollowUps.overdue} overdue — call them
                 before they join somewhere else.
               </p>
             </div>
           </div>
-          <span className="text-sm font-semibold">Open Leads →</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-800 transition-transform group-hover:translate-x-0.5 dark:text-amber-200/90">
+            Open leads →
+          </span>
         </Link>
       )}
 
-      <div className="flex items-center gap-3 pt-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-          At a glance
-        </p>
-        <motion.span
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="h-px flex-1 origin-left bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-800"
-        />
-      </div>
+      <SectionLabel>At a glance</SectionLabel>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
@@ -524,6 +494,7 @@ export default function Dashboard() {
           formatValue={formatNumber}
           icon={Users}
           tone="indigo"
+          spark={membersSpark}
           delay={0}
         />
         <StatCard
@@ -544,6 +515,8 @@ export default function Dashboard() {
             formatValue={(v) => formatCurrency(v, settings.currency)}
             icon={CreditCard}
             tone="sky"
+            spark={series.map((s) => s.income)}
+            featured
             delay={0.12}
           />
         )}
@@ -555,23 +528,14 @@ export default function Dashboard() {
             formatValue={(v) => formatCurrency(v, settings.currency)}
             icon={TrendingUp}
             tone="rose"
+            spark={series.map((s) => s.expense)}
             delay={0.18}
           />
         )}
       </div>
 
       {canFinance && (
-        <div className="flex items-center gap-3 pt-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-            Needs attention
-          </p>
-          <motion.span
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="h-px flex-1 origin-left bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-800"
-        />
-        </div>
+        <SectionLabel>Needs attention</SectionLabel>
       )}
 
       {canFinance && <MigrationBanner pendingMembers={pendingOriginPeriods} />}
@@ -711,17 +675,7 @@ export default function Dashboard() {
         </CardBody>
       </Card>
 
-      <div className="flex items-center gap-3 pt-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-          Insights
-        </p>
-        <motion.span
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="h-px flex-1 origin-left bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-800"
-        />
-      </div>
+      <SectionLabel>Insights</SectionLabel>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {canFinance && (
@@ -865,6 +819,26 @@ export default function Dashboard() {
             : null
         }
         settings={settings}
+      />
+    </div>
+  )
+}
+
+/**
+ * The dashboard's section rule: a wide-tracked micro label over a hairline that
+ * fades out. It replaces the repeated inline copies this page used to carry.
+ */
+function SectionLabel({ children }) {
+  return (
+    <div className="flex items-center gap-3 pt-1">
+      <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
+        {children}
+      </p>
+      <motion.span
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="h-px flex-1 origin-left bg-gradient-to-r from-slate-300 to-transparent dark:from-white/[0.12]"
       />
     </div>
   )

@@ -25,7 +25,7 @@
     @apply inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-950 disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-indigo-600 text-white hover:bg-indigo-700;
+    @apply btn bg-indigo-500 text-[#0b0d06] hover:bg-indigo-400;
   }
   .btn-secondary {
     @apply btn bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700;
@@ -143,7 +143,7 @@
   display: flex;
   align-items: center;
   padding: 14px 18px;
-  background: linear-gradient(135deg, #4f46e5 0%, #10b981 100%);
+  background: linear-gradient(135deg, #4f46e5 0%, #c9a227 100%);
 }
 
 .membership-card-body {
@@ -367,7 +367,7 @@ body {
     display: flex;
     flex-direction: column;
     padding: 0.875rem 1rem;
-    border-top: 1px solid #eef2f7;
+    border-top: 1px solid #ecefe4;
   }
 
   /* The row's identity goes first in the card even when the table puts a date
@@ -376,7 +376,7 @@ body {
     order: -1;
   }
   .dark .table-stack tr {
-    border-color: #1e293b;
+    border-color: rgba(255, 255, 255, 0.07);
   }
   .table-stack tr:first-child {
     border-top: 0;
@@ -408,11 +408,11 @@ body {
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: #94a3b8;
+    color: #6b7366;
     text-align: left;
   }
   .dark .table-stack td[data-label]::before {
-    color: #64748b;
+    color: #8d968b;
   }
   .table-stack td[data-label] > * {
     min-width: 0;
@@ -426,10 +426,10 @@ body {
   .table-stack td[data-actions] {
     margin-top: 0.75rem;
     padding-top: 0.75rem;
-    border-top: 1px dashed #e2e8f0;
+    border-top: 1px dashed #e0e4d6;
   }
   .dark .table-stack td[data-actions] {
-    border-color: #1e293b;
+    border-color: rgba(255, 255, 255, 0.08);
   }
   .table-stack td[data-actions] > div {
     justify-content: flex-start;
@@ -461,7 +461,7 @@ body {
 }
 
 /* ---------------------------------------------------------------
-   Visual refresh — "Ink & Indigo"
+   Visual refresh — "Lime Ink" (lime brand, green-neutral surfaces)
    Layered so Tailwind utilities still win: these refine the shared
    primitives (.card/.btn/.input/.badge/table cells) without touching the
    print and membership-card rules above.
@@ -469,27 +469,26 @@ body {
 
 @layer base {
   body {
-    background-color: #f6f7fb;
-    background-image:
-      radial-gradient(70rem 42rem at 100% -12%, rgba(79, 70, 229, 0.1), transparent 62%),
-      radial-gradient(52rem 36rem at -12% 0%, rgba(5, 150, 105, 0.07), transparent 58%);
+    background-color: #f3f5ee;
+    /* One soft lime wash, kept as a paint rather than a fixed layer: a fixed
+       background forces its own composited layer, which janks scrolling on a
+       phone and rasterises as a black sheet in some capture paths. */
+    background-image: radial-gradient(64rem 40rem at 100% -10%, rgba(182, 230, 58, 0.12), transparent 62%);
     background-repeat: no-repeat;
-    background-attachment: fixed;
+    background-size: 100% 100vh;
   }
 
   html.dark body {
-    background-color: #070b16;
-    background-image:
-      radial-gradient(70rem 42rem at 100% -12%, rgba(99, 102, 241, 0.16), transparent 62%),
-      radial-gradient(52rem 36rem at -12% 0%, rgba(16, 185, 129, 0.1), transparent 58%);
+    background-color: #08090a;
+    background-image: radial-gradient(64rem 40rem at 100% -10%, rgba(198, 242, 78, 0.07), transparent 62%);
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.015em;
+    font-family: 'Archivo', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
   }
 
   ::-webkit-scrollbar {
@@ -502,32 +501,40 @@ body {
   ::-webkit-scrollbar-thumb {
     border: 3px solid transparent;
     border-radius: 9999px;
-    background-color: rgb(148 163 184 / 0.35);
+    background-color: rgb(148 163 184 / 0.3);
     background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(100 116 139 / 0.55);
+    background-color: rgb(198 242 78 / 0.42);
   }
 }
 
 @layer components {
   .card {
-    border-radius: 1rem;
-    border-color: rgb(226 232 240 / 0.8);
-    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.03), 0 10px 30px -18px rgba(15, 23, 42, 0.25);
+    border-radius: 0.875rem;
+    border-color: #e0e4d6;
+    background-color: #ffffff;
+    /* Two shadows: a hairline contact shadow plus a wide, soft lift. One flat
+       shadow reads as a web box; the pair reads as a raised surface. */
+    box-shadow:
+      0 1px 2px rgba(12, 16, 8, 0.05),
+      0 14px 28px -24px rgba(12, 16, 8, 0.35);
   }
 
   .dark .card {
-    border-color: rgb(30 41 59 / 0.7);
-    background-color: rgb(15 23 42 / 0.72);
+    border-color: #24292b;
+    background-color: #0f1112;
+    background-image: none;
+    /* On graphite a drop shadow disappears; a single inset highlight along the
+       top edge is what gives the surface its thickness. */
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.03),
-      0 18px 40px -30px rgb(0 0 0 / 0.9);
+      inset 0 1px 0 rgb(255 255 255 / 0.04),
+      0 24px 48px -40px rgb(0 0 0 / 0.9);
   }
 
   .btn {
-    border-radius: 0.75rem;
-    letter-spacing: -0.01em;
+    border-radius: 0.625rem;
+    letter-spacing: -0.005em;
     transition:
       transform 0.15s ease,
       background-color 0.15s ease,
@@ -540,32 +547,68 @@ body {
     transform: scale(0.98);
   }
   .btn-primary {
-    background-image: linear-gradient(180deg, #6366f1, #4f46e5);
+    background-image: linear-gradient(180deg, #d3f878, #c6f24e);
+    background-color: #c6f24e;
+    /* Dark ink, never white: white on lime is about 1.6:1 and unreadable. */
+    color: #0b0d06;
+    /* A lit top edge and a lime underglow: the button reads as a solid part,
+       not a flat rectangle. */
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.18),
-      0 8px 20px -12px rgb(79 70 229 / 0.8);
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      0 10px 24px -16px rgb(198 242 78 / 0.9);
   }
   .btn-primary:hover {
-    background-image: linear-gradient(180deg, #6366f1, #4338ca);
+    background-image: linear-gradient(180deg, #ddfa94, #cef45e);
+    background-color: #d2f873;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      0 14px 30px -14px rgb(198 242 78 / 0.95);
+  }
+  /* "Success" is the brand's positive action (Renew, WhatsApp). It used to be
+     emerald-600 — a second, cooler green next to the lime, which made the most
+     important button on the member page look borrowed from another app. */
+  .btn-success {
+    background-image: linear-gradient(180deg, #d3f878, #c6f24e);
+    background-color: #c6f24e;
+    color: #0b0d06;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      0 10px 24px -16px rgb(198 242 78 / 0.9);
+  }
+  .btn-success:hover {
+    background-image: linear-gradient(180deg, #ddfa94, #cef45e);
+    background-color: #d2f873;
   }
   .btn-secondary {
-    background-color: rgb(241 245 249 / 0.9);
+    background-color: #e6e9dc;
+    color: #11150e;
+  }
+  .dark .btn-secondary {
+    background-color: rgb(255 255 255 / 0.06);
+    color: #f2f5ef;
   }
   .btn-outline {
-    border-color: rgb(226 232 240);
-    background-color: rgb(255 255 255 / 0.6);
+    border-color: #d2d8c4;
+    background-color: rgb(255 255 255 / 0.7);
+  }
+  .btn-outline:hover {
+    border-color: rgba(120, 160, 20, 0.55);
   }
   .dark .btn-outline {
-    border-color: rgb(51 65 85 / 0.8);
-    background-color: rgb(255 255 255 / 0.03);
+    border-color: rgb(255 255 255 / 0.12);
+    background-color: rgb(255 255 255 / 0.02);
+  }
+  .dark .btn-outline:hover {
+    border-color: rgba(198, 242, 78, 0.4);
+    background-color: rgb(255 255 255 / 0.04);
   }
 
   .input {
-    border-radius: 0.75rem;
-    border-color: rgb(226 232 240);
+    border-radius: 0.625rem;
+    border-color: rgba(18, 19, 22, 0.12);
     padding-top: 0.625rem;
     padding-bottom: 0.625rem;
-    box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.04);
+    box-shadow: inset 0 1px 2px rgb(18 19 22 / 0.04);
     transition:
       border-color 0.15s ease,
       box-shadow 0.15s ease,
@@ -573,12 +616,16 @@ body {
   }
   .input:focus,
   .input:focus-visible {
-    border-color: #6366f1;
-    box-shadow: 0 0 0 4px rgb(99 102 241 / 0.12);
+    border-color: #8fc32a;
+    box-shadow: 0 0 0 4px rgb(198 242 78 / 0.24);
   }
   .dark .input {
-    border-color: rgb(51 65 85 / 0.9);
-    background-color: rgb(2 6 23 / 0.4);
+    border-color: rgb(255 255 255 / 0.1);
+    background-color: rgb(255 255 255 / 0.03);
+  }
+  .dark .input:focus,
+  .dark .input:focus-visible {
+    border-color: rgba(198, 242, 78, 0.65);
   }
 
   .badge {
@@ -586,8 +633,8 @@ body {
   }
 
   .th {
-    font-size: 11px;
-    letter-spacing: 0.09em;
+    font-size: 10px;
+    letter-spacing: 0.18em;
   }
   .td {
     padding-top: 0.875rem;
@@ -597,10 +644,10 @@ body {
   .avatar {
     box-shadow:
       0 0 0 2px rgb(255 255 255 / 0.9),
-      0 1px 2px rgb(15 23 42 / 0.12);
+      0 1px 2px rgb(12 16 8 / 0.14);
   }
   .dark .avatar {
-    box-shadow: 0 0 0 2px rgb(15 23 42 / 0.9);
+    box-shadow: 0 0 0 2px rgb(15 17 18 / 0.9);
   }
 }
 
@@ -615,6 +662,16 @@ body {
 @layer base {
   html {
     color-scheme: light;
+    scroll-behavior: smooth;
+    /* Recharts axis labels read this token, so charts follow the warm palette
+       instead of a hardcoded cool grey. */
+    --chart-tick: #6b7366;
+    /* Muted bar series ("capacity" beside the bookable bars). */
+    --chart-muted: #c8cfbc;
+  }
+  html.dark {
+    --chart-tick: #98a294;
+    --chart-muted: #3a4138;
   }
   html.dark {
     color-scheme: dark;
@@ -630,19 +687,28 @@ body {
    every data table that already uses the shared `.table-stack` shell. */
 @layer components {
   .table-stack thead {
-    background-color: rgb(248 250 252 / 0.9);
+    background-color: rgb(246 247 241 / 0.9);
   }
   .dark .table-stack thead {
-    background-color: rgb(255 255 255 / 0.03);
+    background-color: rgb(255 255 255 / 0.025);
   }
   .table-stack tbody tr {
     transition: background-color 0.15s ease;
   }
   .table-stack tbody tr:hover {
-    background-color: rgb(99 102 241 / 0.035);
+    background-color: rgb(198 242 78 / 0.07);
   }
   .dark .table-stack tbody tr:hover {
-    background-color: rgb(255 255 255 / 0.03);
+    background-color: rgb(198 242 78 / 0.05);
+  }
+
+  /* Hover is a pointer affordance. A touch screen keeps the last tapped
+     element in its hover state until the next tap, so a lifted card stays
+     lifted and a lime row stays lime. Only apply hover on real pointers. */
+  @media (hover: none) {
+    .table-stack tbody tr:hover {
+      background-color: transparent;
+    }
   }
 }
 

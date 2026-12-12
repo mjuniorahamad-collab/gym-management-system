@@ -172,6 +172,31 @@ export function gymTodayKey(timezone = DEFAULT_GYM_TIMEZONE) {
 }
 
 /**
+ * The UTC instant of a wall-clock time (`HH:MM`) on a gym-local calendar day.
+ *
+ * Used for the gym's closing time, which is a wall-clock decision: "23:59"
+ * means 23:59 in the gym, not on the device that happens to run the sweep.
+ * The offset is resolved twice because a DST transition can move the offset
+ * inside the same day.
+ */
+export function gymDateTimeUtc(dateOnly, time = '00:00', timezone = DEFAULT_GYM_TIMEZONE) {
+  const day = typeof dateOnly === 'string' ? dateOnly.trim() : ''
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null
+  const match = /^(\d{2}):(\d{2})$/.exec(String(time || '').trim())
+  if (!match) return null
+  const [y, m, d] = day.split('-').map(Number)
+  const hours = Number(match[1])
+  const minutes = Number(match[2])
+  if (hours > 23 || minutes > 59) return null
+
+  const tz = resolveGymTimezone(timezone)
+  const naiveUtc = Date.UTC(y, m - 1, d, hours, minutes, 0)
+  let guess = naiveUtc - zoneOffsetMs(new Date(naiveUtc), tz)
+  guess = naiveUtc - zoneOffsetMs(new Date(guess), tz)
+  return new Date(guess).toISOString()
+}
+
+/**
  * Inclusive UTC bounds covering one whole gym-local calendar day, as ISO
  * strings suitable for a Firestore range query on an ISO-string timestamp.
  */

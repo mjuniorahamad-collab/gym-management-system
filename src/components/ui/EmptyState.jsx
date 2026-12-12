@@ -11,7 +11,7 @@ export function EmptyState({ title = 'Nothing here yet', description, action, ic
         // the user has asked the OS to reduce motion.
         animate={reduce ? undefined : { y: [0, -6, 0] }}
         transition={reduce ? undefined : { duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/10 to-violet-500/10 text-indigo-500 ring-1 ring-inset ring-indigo-500/15 dark:from-indigo-400/15 dark:to-violet-400/10 dark:text-indigo-300"
+        className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-700 ring-1 ring-inset ring-indigo-500/20 dark:bg-indigo-500/10 dark:text-indigo-300"
       >
         <Icon size={26} />
       </motion.div>

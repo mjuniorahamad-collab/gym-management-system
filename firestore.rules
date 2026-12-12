@@ -37,6 +37,14 @@ service cloud.firestore {
       return isRole('owner');
     }
 
+    // The roles that perform attendance writes. One role read, not three
+    // isRole() calls: rules cap document accesses per request, and the extra
+    // reads pushed a delete past the limit and turned a clean denial into an
+    // evaluation error.
+    function isAttendanceWriter() {
+      return isSignedIn() && role() in ['owner', 'admin', 'front-desk'];
+    }
+
     // ---------- Tenancy helpers ---------------------------------------------
     // The caller's gym is derived from users/{uid}.gymId. It is the source of
     // truth for data isolation and can only be set once (see the users block).
@@ -745,6 +753,38 @@ service cloud.firestore {
       // already create and update attendance rows directly. The transaction
       // still requires the pointer's gymId to match the caller's own gym.
       allow delete: if isStaff() && canDeleteTenant(resource);
+    }
+
+    // ---------- Member self check-in links --------------------------------
+    // One document per member at `memberLinks/{gymId}__{memberId}`. It holds the
+    // token that a member's personal link carries. The token is the member's
+    // credential for check-in and checkout, and only the Cloud Function
+    // (`memberSelfService`) verifies it; the member never reads this document.
+    //
+    // Read: same-gym staff, so the front desk can copy the link again. Write and
+    // delete: the roles that already perform attendance writes (owner, admin,
+    // front-desk). A trainer cannot mint or revoke a member credential.
+    //
+    // The document id is pinned to the gym and member inside it, so staff cannot
+    // park a link under a path that claims a different member. The token itself
+    // is checked for shape only; its secrecy is what grants access.
+    match /memberLinks/{id} {
+      // A missing document is READABLE for bound staff, so "this member has no
+      // link yet" arrives as a normal not-found snapshot instead of
+      // PERMISSION_DENIED. It discloses nothing: a missing document has no
+      // contents, and it grants no access to any existing link.
+      allow read: if isStaff()
+        && ((resource == null && hasGym()) || canReadTenant(resource));
+      allow create, update: if isAttendanceWriter()
+        && canWriteTenant(resource)
+        && request.resource.data.memberId is string
+        && request.resource.data.memberId.size() > 0
+        && request.resource.data.memberId.size() <= 200
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 0
+        && request.resource.data.token.size() <= 600
+        && id == request.resource.data.gymId + '__' + request.resource.data.memberId;
+      allow delete: if isAttendanceWriter() && canDeleteTenant(resource);
     }
 
     // ---------- Classes ----------------------------------------------------

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 
-const ThemeContext = createContext({ theme: 'light', toggleTheme: () => {}, setTheme: () => {} })
+const ThemeContext = createContext({ theme: 'dark', toggleTheme: () => {}, setTheme: () => {} })
 
 const STORAGE_KEY = 'himalye-theme'
 
@@ -12,7 +12,9 @@ export function ThemeProvider({ children }) {
     } catch {
       /* ignore */
     }
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    // Dark-first: the paired shell and Dashboard are designed for it, and the
+    // light theme is an explicit opt-in through the toggle.
+    return 'dark'
   })
 
   useEffect(() => {

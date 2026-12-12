@@ -149,13 +149,13 @@ export function PaymentForm({ open, onClose, members, plans, payments = [], memb
               </span>
               <span>
                 Remaining due:{' '}
-                <span className={selectedPeriod.due === 0 ? 'font-semibold text-emerald-600' : 'font-semibold'}>
+                <span className={selectedPeriod.due === 0 ? 'font-semibold text-emerald-700 dark:text-emerald-400' : 'font-semibold'}>
                   {selectedPeriod.due === 0 ? 'Paid in full' : formatCurrency(selectedPeriod.due, settings.currency)}
                 </span>
               </span>
             </div>
             {dueAfter !== null && (
-              <p className="mt-1 text-xs text-indigo-500 dark:text-indigo-300">
+              <p className="mt-1 text-xs text-indigo-700 dark:text-indigo-300">
                 Due on this period after this payment:{' '}
                 {dueAfter === 0 ? 'None — period paid in full' : formatCurrency(dueAfter, settings.currency)}
                 {ledger.totals.due > 0 ? ` · Total outstanding stays ${formatCurrency(Math.max(0, ledger.totals.due - Math.min(amount || 0, selectedPeriod.due)), settings.currency)}` : ''}

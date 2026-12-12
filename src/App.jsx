@@ -18,6 +18,8 @@ const Members = lazy(() => import('@/pages/Members'))
 const Leads = lazy(() => import('@/pages/Leads'))
 const MemberDetail = lazy(() => import('@/pages/MemberDetail'))
 const MemberPortal = lazy(() => import('@/pages/MemberPortal'))
+const MemberSelfCheckin = lazy(() => import('@/pages/MemberSelfCheckin'))
+const Kiosk = lazy(() => import('@/pages/Kiosk'))
 const Trainers = lazy(() => import('@/pages/Trainers'))
 const Classes = lazy(() => import('@/pages/Classes'))
 const Attendance = lazy(() => import('@/pages/Attendance'))
@@ -50,6 +52,22 @@ export default function App() {
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
                     <Route path="/login" element={<Login />} />
+
+                    {/* A member's personal link. Public on purpose: the token in
+                        the URL is the credential and the Cloud Function checks
+                        it. No staff layout and no staff login. */}
+                    <Route path="/me/:token" element={<MemberSelfCheckin />} />
+
+                    {/* Full-screen entrance kiosk. Behind the staff login, but
+                        outside Layout so a member never sees the sidebar. */}
+                    <Route
+                      path="/kiosk"
+                      element={
+                        <ProtectedRoute>
+                          <Kiosk />
+                        </ProtectedRoute>
+                      }
+                    />
 
                     <Route
                       element={

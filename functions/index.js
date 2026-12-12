@@ -38,6 +38,20 @@ export { reprojectMember } from './projection/reproject.js'
  */
 export { getDuesDriftReport } from './projection/duesDriftReport.js'
 
+/**
+ * Callable: check-in, check-out and status for a member's personal link.
+ * Unauthenticated by design — the link token is the credential. See
+ * ./memberSelfService.js for the token and transaction guarantees.
+ */
+export { memberSelfService } from './memberSelfService.js'
+
+/**
+ * Scheduled: close visits left open past each gym's closing time, so the
+ * automatic checkout no longer depends on someone opening the Attendance page.
+ * See ./autoCheckOut.js.
+ */
+export { autoCheckOutForgottenVisits } from './autoCheckOut.js'
+
 const STORAGE_BACKUP_PREFIX = 'backups'
 
 /**

@@ -13,7 +13,7 @@ export function Tabs({ tabs, active, onChange, label = 'Sections' }) {
     <div
       role="tablist"
       aria-label={label}
-      className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
+      className="flex flex-wrap gap-1 rounded-lg border border-slate-200/70 bg-slate-100/80 p-1 dark:border-white/[0.06] dark:bg-white/[0.03]"
     >
       {tabs.map((tab) => (
         <button
@@ -25,14 +25,14 @@ export function Tabs({ tabs, active, onChange, label = 'Sections' }) {
           className={clsx(
             'relative rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
             active === tab.key
-              ? 'text-slate-900 dark:text-slate-100'
+              ? 'text-[#0b0d06]'
               : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
           )}
         >
           {active === tab.key && (
             <motion.span
               layoutId={`tab-pill-${pillId}`}
-              className="absolute inset-0 rounded-md bg-white shadow-sm dark:bg-slate-900"
+              className="absolute inset-0 rounded-md bg-indigo-500 shadow-[0_8px_18px_-12px_rgba(198,242,78,0.85)]"
               transition={reduce ? { duration: 0 } : springSnappy}
             />
           )}
