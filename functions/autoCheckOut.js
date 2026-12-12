@@ -47,16 +47,24 @@ import {
  * Close every pointer whose gym closing time has passed.
  *
  * Exported as a plain function so the emulator suite can drive it with a pinned
- * clock and a specific database handle.
+ * clock and a specific database handle. `gymId` narrows the sweep to one gym,
+ * which the tests use to avoid touching other suites' fixtures.
  *
  * @returns {Promise<{gyms:number, scanned:number, closed:number, failed:number}>}
  */
-export async function runAutoCheckOutSweep({ db, now = new Date() } = {}) {
+export async function runAutoCheckOutSweep({ db, now = new Date(), gymId = '' } = {}) {
   const summary = { gyms: 0, scanned: 0, closed: 0, failed: 0 }
-  const gyms = await db.collection('gyms').get()
-  summary.gyms = gyms.size
+  let gymDocs
+  if (gymId) {
+    const gymDoc = await db.doc(`gyms/${gymId}`).get()
+    gymDocs = gymDoc.exists ? [gymDoc] : []
+  } else {
+    const gyms = await db.collection('gyms').get()
+    gymDocs = gyms.docs
+  }
+  summary.gyms = gymDocs.length
 
-  for (const gymDoc of gyms.docs) {
+  for (const gymDoc of gymDocs) {
     const gymId = gymDoc.id
     try {
       const settingsSnap = await db.doc(`gyms/${gymId}/settings/app`).get()

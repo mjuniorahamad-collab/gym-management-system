@@ -6,7 +6,7 @@
  * without mocking the SDK.
  */
 
-import { gymDateTimeUtc, gymDayKey, resolveGymTimezone, toDate } from './gymTime'
+import { gymDateTimeUtc, gymDayKey, resolveGymTimezone, toDate } from './gymTime.js'
 
 /** Applied when a gym has not chosen a closing time yet. */
 export const DEFAULT_CLOSING_TIME = '23:59'
