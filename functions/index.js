@@ -45,6 +45,13 @@ export { getDuesDriftReport } from './projection/duesDriftReport.js'
  */
 export { memberSelfService } from './memberSelfService.js'
 
+/**
+ * Scheduled: close visits left open past each gym's closing time, so the
+ * automatic checkout no longer depends on someone opening the Attendance page.
+ * See ./autoCheckOut.js.
+ */
+export { autoCheckOutForgottenVisits } from './autoCheckOut.js'
+
 const STORAGE_BACKUP_PREFIX = 'backups'
 
 /**

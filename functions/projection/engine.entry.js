@@ -26,6 +26,19 @@ export { deriveMemberProjection, PROJECTION_STATUS, EXPIRING_WITHIN_DAYS } from 
 export { memberDisplayStatus } from '../../src/utils/memberStatus.js'
 export { resolveGymTimezone, DEFAULT_GYM_TIMEZONE, gymDayKey, gymTodayKey } from '../../src/utils/gymTime.js'
 /**
+ * Attendance closing-time helpers, bundled from the same module the Attendance
+ * page uses. The scheduled sweep must close a visit at exactly the instant the
+ * page would, not at the moment the job happens to run.
+ */
+export {
+  AUTO_CHECK_OUT,
+  DEFAULT_CLOSING_TIME,
+  closingInstantForEntry,
+  isOpenSession,
+  normalizeClosingTime,
+  planAutoCheckouts,
+} from '../../src/utils/attendance.js'
+/**
  * The dues-drift detector, bundled from the same money module the app uses.
  * A reconciliation job computing its own ledger would be able to disagree with
  * the app it is reconciling, which defeats the point.

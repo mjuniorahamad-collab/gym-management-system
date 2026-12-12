@@ -35,6 +35,18 @@ function zonedParts(date, timeZone) {
   }
   return out;
 }
+function zoneOffsetMs(date, timeZone) {
+  const p = zonedParts(date, timeZone);
+  const asUtc = Date.UTC(
+    Number(p.year),
+    Number(p.month) - 1,
+    Number(p.day),
+    Number(p.hour),
+    Number(p.minute),
+    Number(p.second)
+  );
+  return asUtc - Math.floor(date.getTime() / 1e3) * 1e3;
+}
 function toDate(value) {
   if (!value) return null;
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
@@ -62,6 +74,21 @@ function gymDayKey(value, timezone = DEFAULT_GYM_TIMEZONE) {
 }
 function gymTodayKey(timezone = DEFAULT_GYM_TIMEZONE) {
   return gymDayKey(/* @__PURE__ */ new Date(), timezone);
+}
+function gymDateTimeUtc(dateOnly, time = "00:00", timezone = DEFAULT_GYM_TIMEZONE) {
+  const day = typeof dateOnly === "string" ? dateOnly.trim() : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const match = /^(\d{2}):(\d{2})$/.exec(String(time || "").trim());
+  if (!match) return null;
+  const [y, m, d] = day.split("-").map(Number);
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) return null;
+  const tz = resolveGymTimezone(timezone);
+  const naiveUtc = Date.UTC(y, m - 1, d, hours, minutes, 0);
+  let guess = naiveUtc - zoneOffsetMs(new Date(naiveUtc), tz);
+  guess = naiveUtc - zoneOffsetMs(new Date(guess), tz);
+  return new Date(guess).toISOString();
 }
 function addDaysToKey(dateOnly, days) {
   const [y, m, d] = dateOnly.split("-").map(Number);
@@ -359,6 +386,44 @@ function memberDisplayStatus({ member, memberships, freezes = [], timezone, toda
     today
   });
   return projection.status ?? member.status ?? null;
+}
+
+// ../src/utils/attendance.js
+var DEFAULT_CLOSING_TIME = "23:59";
+var AUTO_CHECK_OUT = "auto";
+function attendanceDay(entry, timezone) {
+  if (!entry) return "";
+  if (entry.checkInDay) return String(entry.checkInDay).slice(0, 10);
+  return gymDayKey(entry.checkIn || entry.date, resolveGymTimezone(timezone));
+}
+function isOpenSession(entry) {
+  return Boolean(entry) && !String(entry.checkOut || "").trim();
+}
+function normalizeClosingTime(value) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(String(value || "").trim());
+  if (!match) return DEFAULT_CLOSING_TIME;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) return DEFAULT_CLOSING_TIME;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+}
+function closingInstantForEntry(entry, closingTime, timezone) {
+  const day = attendanceDay(entry, timezone);
+  if (!day) return null;
+  return gymDateTimeUtc(day, normalizeClosingTime(closingTime), timezone);
+}
+function planAutoCheckouts(entries, { closingTime, timezone, now = /* @__PURE__ */ new Date() } = {}) {
+  const current = toDate(now);
+  if (!current) return [];
+  const planned = [];
+  for (const entry of entries || []) {
+    if (!isOpenSession(entry)) continue;
+    const checkOut = closingInstantForEntry(entry, closingTime, timezone);
+    if (!checkOut) continue;
+    if (new Date(checkOut).getTime() > current.getTime()) continue;
+    planned.push({ entry, checkOut });
+  }
+  return planned;
 }
 
 // ../src/utils/dateHelpers.js
@@ -847,16 +912,22 @@ var MEMBER_STATUS_FILTERS = [
   { value: "frozen", label: "Frozen", field: "isFrozen", op: "==", filterValue: true }
 ];
 export {
+  AUTO_CHECK_OUT,
+  DEFAULT_CLOSING_TIME,
   DEFAULT_GYM_TIMEZONE,
   DRIFT_FIELDS,
   EXPIRING_WITHIN_DAYS,
   FINANCE_VIEW_ROLES,
   PROJECTION_STATUS,
+  closingInstantForEntry,
   deriveMemberProjection,
   duesDriftForMember,
   findDuesDrift,
   gymDayKey,
   gymTodayKey,
+  isOpenSession,
   memberDisplayStatus,
+  normalizeClosingTime,
+  planAutoCheckouts,
   resolveGymTimezone
 };
