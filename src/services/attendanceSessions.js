@@ -52,6 +52,7 @@ import { mockAdd, mockUpdate } from './mockStore'
 import { getGymId, DEMO_GYM_ID } from './ownerContext'
 import { logAudit } from './audit'
 import { gymDayKey, resolveGymTimezone } from '@/utils/gymTime'
+import { AUTO_CHECK_OUT } from '@/utils/attendance'
 
 export const ATTENDANCE_SESSION_COLLECTION = 'attendanceSessions'
 
@@ -192,11 +193,27 @@ export async function checkInMember({ memberId, memberName, source = 'manual', t
  * `checkOutDay` is stored separately from `checkInDay` because a session that
  * spans midnight — 23:50 in, 00:10 out — belongs to two different calendar days
  * and both must remain derivable for reporting.
+ *
+ * `at` is the instant to stamp. The automatic sweep passes the gym's closing
+ * time, so a forgotten session is recorded as ending when the gym closed rather
+ * than when the next person opened the app. `now` is kept as the default for
+ * existing callers and tests.
+ *
+ * `source` records how the session ended (`manual`, `kiosk`, `self`, `auto`).
+ * The owner can then tell a real scan-out from a system close.
  */
-export async function checkOutMember({ memberId, timezone, now = new Date() }) {
+export async function checkOutMember({
+  memberId,
+  timezone,
+  now = new Date(),
+  at = null,
+  source = 'manual',
+}) {
   if (!memberId) throw new Error('A member is required to check out')
   const gymId = getGymId()
-  const checkOut = now.toISOString()
+  const instant = at ? new Date(at) : now
+  if (Number.isNaN(instant.getTime())) throw new Error('Invalid check-out time')
+  const checkOut = instant.toISOString()
   const checkOutDay = gymDayKey(checkOut, resolveGymTimezone(timezone))
 
   if (!isFirebaseConfigured || !db) {
@@ -204,7 +221,7 @@ export async function checkOutMember({ memberId, timezone, now = new Date() }) {
     const all = await listAll('attendance')
     const open = [...all].reverse().find((a) => a.memberId === memberId && isOpenSession(a))
     if (!open) throw new NotCheckedInError()
-    mockUpdate('attendance', open.id, { checkOut, checkOutDay })
+    mockUpdate('attendance', open.id, { checkOut, checkOutDay, checkOutSource: source })
     return { attendanceId: open.id, checkOut, checkOutDay }
   }
 
@@ -218,7 +235,7 @@ export async function checkOutMember({ memberId, timezone, now = new Date() }) {
     const { attendanceId: id } = snap.data() || {}
     if (!id) throw new NotCheckedInError()
 
-    tx.update(doc(db, 'attendance', id), { checkOut, checkOutDay })
+    tx.update(doc(db, 'attendance', id), { checkOut, checkOutDay, checkOutSource: source })
     // Releasing the pointer in the same transaction is what allows a legitimate
     // second session the same day, and what stops a half-applied checkout from
     // blocking the member permanently.
@@ -230,8 +247,39 @@ export async function checkOutMember({ memberId, timezone, now = new Date() }) {
     action: 'update',
     entity: 'attendance',
     entityId: memberId,
-    details: { checkOut: true, attendanceId, checkOutDay },
+    details: { checkOut: true, attendanceId, checkOutDay, source },
   })
 
   return { attendanceId, checkOut, checkOutDay }
+}
+
+/**
+ * Close every open session whose gym closing time has passed.
+ *
+ * The caller supplies the loaded rows: this module must not query inside a
+ * transaction, and the page already subscribes to the collection. Each write is
+ * still transactional through `checkOutMember`, so two tabs running the sweep at
+ * the same time cannot close one session twice — the loser gets
+ * `not-checked-in`, which is ignored here.
+ *
+ * Returns the sessions that this run closed, for a single summary toast.
+ */
+export async function autoCheckOutSessions({ entries, closingTime, timezone, now = new Date() }) {
+  const { planAutoCheckouts } = await import('@/utils/attendance')
+  const due = planAutoCheckouts(entries, { closingTime, timezone, now })
+  const closed = []
+  for (const { entry, checkOut } of due) {
+    try {
+      const result = await checkOutMember({
+        memberId: entry.memberId,
+        timezone,
+        at: checkOut,
+        source: AUTO_CHECK_OUT,
+      })
+      closed.push(result)
+    } catch (e) {
+      if (e?.code !== 'not-checked-in') throw e
+    }
+  }
+  return closed
 }

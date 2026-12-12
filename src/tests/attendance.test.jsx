@@ -1,9 +1,9 @@
 import { describe, afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import Attendance from '@/pages/Attendance'
-import { gymDayKey } from '@/utils/gymTime'
+import { gymDateTimeUtc, gymDayKey } from '@/utils/gymTime'
 
-const { mocks, toastMocks, authValue } = vi.hoisted(() => ({
+const { mocks, toastMocks, authValue, settingsValue } = vi.hoisted(() => ({
   mocks: {
     checkInMember: vi.fn(),
     checkOutMember: vi.fn(),
@@ -17,8 +17,12 @@ const { mocks, toastMocks, authValue } = vi.hoisted(() => ({
     profile: { uid: 'u1', role: 'owner', name: 'Owner' },
     loading: false,
     error: null,
-    can: () => true,
+    can: vi.fn(() => true),
     hasRole: () => true,
+  },
+  settingsValue: {
+    timezone: 'Asia/Kolkata',
+    settings: { closingTime: '23:59' },
   },
 }))
 
@@ -56,7 +60,7 @@ vi.mock('@/context/ToastContext', () => ({
 // The gym timezone is the default; the page passes it through to the service so
 // check-in day keys are stamped in the gym's calendar, not the device's.
 vi.mock('@/context/SettingsContext', () => ({
-  useSettings: () => ({ timezone: 'Asia/Kolkata' }),
+  useSettings: () => settingsValue,
 }))
 
 const listeners = {}
@@ -90,6 +94,9 @@ describe('Attendance check-in/check-out', () => {
     }
     Object.keys(listeners).forEach((k) => delete listeners[k])
     vi.clearAllMocks()
+    authValue.can.mockReturnValue(true)
+    settingsValue.timezone = 'Asia/Kolkata'
+    settingsValue.settings = { closingTime: '23:59' }
     mocks.checkInMember.mockResolvedValue({ attendanceId: 'mock-id' })
     mocks.checkOutMember.mockResolvedValue()
   })
@@ -542,7 +549,7 @@ it('does not offer a second check-in for an overnight session', async () => {
 
     expect(await screen.findByText('In gym')).toBeInTheDocument()
     // Scope to the member row; the QR form has its own "Check in" button.
-    const row = screen.getByText('Zaid').closest('div.flex')
+    const row = screen.getByText('In gym').closest('div.flex')
     expect(within(row).queryByRole('button', { name: 'Check in' })).toBeNull()
     expect(mocks.checkInMember).not.toHaveBeenCalled()
   })
@@ -569,5 +576,126 @@ it('counts a member checked out earlier today as checked out, not in the gym', a
     expect(within(checkedOut).getByText('1')).toBeInTheDocument()
     const inGym = screen.getByText('Currently in the gym').closest('div')
     expect(within(inGym).getByText('0')).toBeInTheDocument()
+  })
+})
+
+describe('Attendance self-service, duration and automatic close', () => {
+  beforeEach(() => {
+    collections = {
+      attendance: [],
+      members: [{ id: 'm1', name: 'Zaid', phone: '9812345678' }],
+      trainers: [],
+      classes: [],
+      bookings: [],
+      membershipPlans: [],
+      payments: [],
+      expenses: [],
+    }
+    Object.keys(listeners).forEach((k) => delete listeners[k])
+    vi.clearAllMocks()
+    authValue.can.mockReturnValue(true)
+    settingsValue.timezone = 'Asia/Kolkata'
+    settingsValue.settings = { closingTime: '23:59' }
+    mocks.checkInMember.mockResolvedValue({ attendanceId: 'att-1' })
+    mocks.checkOutMember.mockResolvedValue({ attendanceId: 'att-1' })
+  })
+
+  it('records a QR check-in with the qr source', async () => {
+    renderPage()
+
+    const input = screen.getByPlaceholderText('Scan or paste member ID…')
+    fireEvent.change(input, { target: { value: 'm1' } })
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' })
+
+    await waitFor(() => expect(mocks.checkInMember).toHaveBeenCalledTimes(1))
+    expect(mocks.checkInMember).toHaveBeenCalledWith(
+      expect.objectContaining({ memberId: 'm1', source: 'qr' })
+    )
+  })
+
+  it('records a manual check-in with the manual source', async () => {
+    renderPage()
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Check in' })[0])
+
+    await waitFor(() => expect(mocks.checkInMember).toHaveBeenCalledTimes(1))
+    expect(mocks.checkInMember).toHaveBeenCalledWith(
+      expect.objectContaining({ memberId: 'm1', source: 'manual' })
+    )
+  })
+
+  it('shows how long a completed visit lasted', async () => {
+    const checkIn = new Date(Date.now() - 2 * 3600000).toISOString()
+    const checkOut = new Date(Date.now() - 1 * 3600000).toISOString()
+    collections.attendance = [
+      { id: 'att-1', memberId: 'm1', date: checkIn, checkIn, checkOut, checkInDay: gymDayKey(checkIn) },
+    ]
+    renderPage()
+
+    expect(await screen.findByText(/· 1h/)).toBeInTheDocument()
+  })
+
+  it('shows a live duration for an open visit', async () => {
+    const checkIn = new Date(Date.now() - 45 * 60000).toISOString()
+    collections.attendance = [
+      { id: 'att-1', memberId: 'm1', date: checkIn, checkIn, checkOut: '', checkInDay: gymDayKey(checkIn) },
+    ]
+    renderPage()
+
+    expect(await screen.findByText(/In gym 4[45]m/)).toBeInTheDocument()
+  })
+
+  it('closes a forgotten session at the gym closing time with the auto source', async () => {
+    // Closing time already passed today, so the page's one sweep must close it.
+    settingsValue.settings = { closingTime: '00:00' }
+    const checkIn = new Date(Date.now() - 30 * 60000).toISOString()
+    collections.attendance = [
+      { id: 'att-1', memberId: 'm1', date: checkIn, checkIn, checkOut: '', checkInDay: gymDayKey(checkIn) },
+    ]
+    renderPage()
+
+    await waitFor(() => expect(mocks.checkOutMember).toHaveBeenCalledTimes(1))
+    expect(mocks.checkOutMember).toHaveBeenCalledWith(
+      expect.objectContaining({
+        memberId: 'm1',
+        source: 'auto',
+        at: gymDateTimeUtc(gymDayKey(checkIn), '00:00', 'Asia/Kolkata'),
+      })
+    )
+    await waitFor(() =>
+      expect(toastMocks.info).toHaveBeenCalledWith(expect.stringMatching(/closed automatically/))
+    )
+  })
+
+  it('lists a session from before today with a check-out button', async () => {
+    const yesterday = new Date(Date.now() - 24 * 3600000).toISOString()
+    collections.attendance = [
+      { id: 'att-y', memberId: 'm1', date: yesterday, checkIn: yesterday, checkOut: '', checkInDay: gymDayKey(yesterday) },
+    ]
+    renderPage()
+
+    expect(await screen.findByText('Still in the gym from before today')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Check out' }))
+
+    await waitFor(() =>
+      expect(mocks.checkOutMember).toHaveBeenCalledWith(
+        expect.objectContaining({ memberId: 'm1', source: 'manual' })
+      )
+    )
+  })
+
+  it('hides write controls from a trainer', async () => {
+    authValue.can.mockReturnValue(false)
+    settingsValue.settings = { closingTime: '23:59' }
+    const checkIn = new Date().toISOString()
+    collections.attendance = [
+      { id: 'att-1', memberId: 'm1', date: checkIn, checkIn, checkOut: '', checkInDay: gymDayKey(checkIn) },
+    ]
+    renderPage()
+
+    expect(screen.queryByText('Quick check-in')).toBeNull()
+    expect(screen.queryByText('QR check-in')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Check out' })).toBeNull()
+    expect(screen.getByText("Today's log")).toBeInTheDocument()
   })
 })

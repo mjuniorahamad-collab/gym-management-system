@@ -30,6 +30,7 @@ export const store = {
   classes: [],
   bookings: [],
   weightRecords: [],
+  memberLinks: [],
   auditLog: [],
   counters: {},
 }

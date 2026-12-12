@@ -222,6 +222,11 @@ export const settingsSchema = z.object({
   timezone: z
     .string()
     .refine(isValidTimezone, { message: 'Select a valid timezone' }),
+  closingTime: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Enter a closing time as HH:MM')
+    .optional()
+    .or(z.literal('')),
 })
 
 export const settingsFormSchema = settingsSchema.omit({ receiptPrefix: true })

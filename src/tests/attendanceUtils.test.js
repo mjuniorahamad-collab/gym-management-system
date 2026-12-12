@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { attendanceDay, isOpenSession } from '@/utils/attendance'
+import {
+  attendanceDay,
+  attendanceSourceLabel,
+  closingInstantForEntry,
+  formatDuration,
+  isOpenSession,
+  normalizeClosingTime,
+  planAutoCheckouts,
+  sessionDurationMs,
+} from '@/utils/attendance'
 
 describe('attendanceDay', () => {
   it('prefers the stored checkInDay', () => {
@@ -74,5 +83,138 @@ describe('isOpenSession', () => {
   it('is false for a missing record', () => {
     expect(isOpenSession(null)).toBe(false)
     expect(isOpenSession(undefined)).toBe(false)
+  })
+})
+
+describe('formatDuration', () => {
+  it('formats minutes and hours', () => {
+    expect(formatDuration(25 * 60000)).toBe('25m')
+    expect(formatDuration(85 * 60000)).toBe('1h 25m')
+    expect(formatDuration(120 * 60000)).toBe('2h')
+  })
+
+  it('uses <1m instead of a misleading 0m', () => {
+    expect(formatDuration(0)).toBe('<1m')
+    expect(formatDuration(30 * 1000)).toBe('<1m')
+  })
+
+  it('returns a dash for unusable input', () => {
+    expect(formatDuration(null)).toBe('—')
+    expect(formatDuration(Number.NaN)).toBe('—')
+  })
+})
+
+describe('sessionDurationMs', () => {
+  it('measures a closed visit from check-in to check-out', () => {
+    expect(
+      sessionDurationMs({
+        checkIn: '2026-03-10T05:00:00.000Z',
+        checkOut: '2026-03-10T06:30:00.000Z',
+      })
+    ).toBe(90 * 60000)
+  })
+
+  it('measures an open visit up to now', () => {
+    expect(
+      sessionDurationMs(
+        { checkIn: '2026-03-10T05:00:00.000Z', checkOut: '' },
+        new Date('2026-03-10T05:30:00.000Z')
+      )
+    ).toBe(30 * 60000)
+  })
+
+  it('clamps a negative span caused by clock skew', () => {
+    expect(
+      sessionDurationMs(
+        { checkIn: '2026-03-10T06:00:00.000Z', checkOut: '2026-03-10T05:00:00.000Z' }
+      )
+    ).toBe(0)
+  })
+})
+
+describe('normalizeClosingTime', () => {
+  it('accepts a single-digit hour and pads it', () => {
+    expect(normalizeClosingTime('9:05')).toBe('09:05')
+  })
+
+  it('falls back to end of day for invalid or empty values', () => {
+    expect(normalizeClosingTime('')).toBe('23:59')
+    expect(normalizeClosingTime('24:00')).toBe('23:59')
+    expect(normalizeClosingTime('not a time')).toBe('23:59')
+  })
+})
+
+describe('closingInstantForEntry', () => {
+  it('uses the check-in day and the gym timezone', () => {
+    // 10:00 IST on 10 March, closing at 23:00 IST = 17:30Z.
+    expect(
+      closingInstantForEntry(
+        { checkIn: '2026-03-10T04:30:00.000Z', checkInDay: '2026-03-10' },
+        '23:00',
+        'Asia/Kolkata'
+      )
+    ).toBe('2026-03-10T17:30:00.000Z')
+  })
+
+  it('does not roll an old session onto today', () => {
+    // The visit began on the 9th; it must close at the 9th's closing time.
+    expect(
+      closingInstantForEntry(
+        { checkIn: '2026-03-09T04:30:00.000Z', checkInDay: '2026-03-09' },
+        '23:00',
+        'Asia/Kolkata'
+      )
+    ).toBe('2026-03-09T17:30:00.000Z')
+  })
+})
+
+describe('planAutoCheckouts', () => {
+  const open = {
+    id: 'a1',
+    memberId: 'm1',
+    checkIn: '2026-03-10T04:30:00.000Z',
+    checkInDay: '2026-03-10',
+    checkOut: '',
+  }
+
+  it('closes an open session after the gym closing time', () => {
+    const plan = planAutoCheckouts([open], {
+      closingTime: '23:00',
+      timezone: 'Asia/Kolkata',
+      now: new Date('2026-03-10T18:00:00.000Z'), // 23:30 IST
+    })
+    expect(plan).toHaveLength(1)
+    expect(plan[0].checkOut).toBe('2026-03-10T17:30:00.000Z')
+  })
+
+  it('leaves a session open before closing time', () => {
+    expect(
+      planAutoCheckouts([open], {
+        closingTime: '23:00',
+        timezone: 'Asia/Kolkata',
+        now: new Date('2026-03-10T12:00:00.000Z'), // 17:30 IST
+      })
+    ).toHaveLength(0)
+  })
+
+  it('ignores sessions that are already closed', () => {
+    expect(
+      planAutoCheckouts([{ ...open, checkOut: '2026-03-10T06:00:00.000Z' }], {
+        closingTime: '23:00',
+        timezone: 'Asia/Kolkata',
+        now: new Date('2026-03-11T00:00:00.000Z'),
+      })
+    ).toHaveLength(0)
+  })
+})
+
+describe('attendanceSourceLabel', () => {
+  it('names every source the app writes', () => {
+    expect(attendanceSourceLabel('qr')).toBe('QR')
+    expect(attendanceSourceLabel('kiosk')).toBe('Kiosk')
+    expect(attendanceSourceLabel('self')).toBe('Self')
+    expect(attendanceSourceLabel('auto')).toBe('Auto')
+    expect(attendanceSourceLabel('manual')).toBe('Manual')
+    expect(attendanceSourceLabel(undefined)).toBe('Manual')
   })
 })

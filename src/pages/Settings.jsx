@@ -32,6 +32,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { CURRENCIES, DATE_FORMATS } from '@/utils/constants'
 import { formatCurrency } from '@/utils/formatters'
 import { COMMON_GYM_TIMEZONES, resolveGymTimezone } from '@/utils/gymTime'
+import { normalizeClosingTime } from '@/utils/attendance'
 import { useSecureImage } from '@/hooks/useSecureImage'
 import { useGymLogo } from '@/hooks/usePhotoStore'
 import { useAuth } from '@/context/AuthContext'
@@ -53,6 +54,7 @@ const FIELD_LABELS = {
   dateFormat: 'Date format',
   receiptPrefix: 'Receipt prefix',
   timezone: 'Gym timezone',
+  closingTime: 'Closing time',
 }
 
 export default function Settings() {
@@ -179,6 +181,9 @@ export default function Settings() {
       // show the same default every reader falls back to, so saving cannot
       // silently change the gym's day boundaries.
       timezone: resolveGymTimezone(settings.timezone),
+      // Same reason as timezone: show the effective default so saving cannot
+      // turn an absent value into a different end-of-day.
+      closingTime: normalizeClosingTime(settings.closingTime),
     })
   }, [settings, reset])
 
@@ -619,6 +624,13 @@ export default function Settings() {
                       </option>
                     ))}
                   </Select>
+                </FormField>
+                <FormField
+                  label="Closing time"
+                  error={errors.closingTime?.message}
+                  hint="A member who forgets to check out is checked out at this time, so visits do not run overnight. Uses the gym timezone."
+                >
+                  <Input type="time" error={errors.closingTime} {...register('closingTime')} />
                 </FormField>
               </div>
               <div className="flex justify-end pt-2">

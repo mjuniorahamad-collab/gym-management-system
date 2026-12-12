@@ -19,6 +19,11 @@
  * below is not exported here, the writer has no business using it.
  */
 export { deriveMemberProjection, PROJECTION_STATUS, EXPIRING_WITHIN_DAYS } from '../../src/utils/memberProjection.js'
+/**
+ * The same display status the kiosk and member list use, so the self-service
+ * link cannot disagree with the front desk about an expired membership.
+ */
+export { memberDisplayStatus } from '../../src/utils/memberStatus.js'
 export { resolveGymTimezone, DEFAULT_GYM_TIMEZONE, gymDayKey, gymTodayKey } from '../../src/utils/gymTime.js'
 /**
  * The dues-drift detector, bundled from the same money module the app uses.

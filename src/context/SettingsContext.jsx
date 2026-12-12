@@ -35,6 +35,9 @@ export const DEFAULT_SETTINGS = {
   receiptPrefix: '',
   logoUrl: '',
   timezone: DEFAULT_GYM_TIMEZONE,
+  // Wall-clock time in the gym's timezone. Forbidden sessions are closed at
+  // this time; see utils/attendance.js.
+  closingTime: '23:59',
 }
 
 const SettingsContext = createContext({

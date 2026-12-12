@@ -348,6 +348,19 @@ function deriveMemberProjection({
   };
 }
 
+// ../src/utils/memberStatus.js
+function memberDisplayStatus({ member, memberships, freezes = [], timezone, today } = {}) {
+  if (!member || !member.id) return member?.status ?? null;
+  const projection = deriveMemberProjection({
+    memberId: member.id,
+    memberships,
+    freezes,
+    timezone,
+    today
+  });
+  return projection.status ?? member.status ?? null;
+}
+
 // ../src/utils/dateHelpers.js
 function addDays(date, days) {
   const d = new Date(date);
@@ -844,5 +857,6 @@ export {
   findDuesDrift,
   gymDayKey,
   gymTodayKey,
+  memberDisplayStatus,
   resolveGymTimezone
 };

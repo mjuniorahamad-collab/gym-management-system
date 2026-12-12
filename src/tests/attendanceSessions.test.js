@@ -244,6 +244,32 @@ describe('attendance check-in/check-out transactions', () => {
     expect(result.attendanceId).toBe(attendanceId)
     expect(sessionDocs()).toHaveLength(0)
     expect(attendanceRows()[0].checkOut).toBe('2026-03-10T07:00:00.000Z')
+    expect(attendanceRows()[0].checkOutSource).toBe('manual')
+  })
+
+  it('stamps an explicit instant and source for an automatic close', async () => {
+    const { checkInMember, checkOutMember } = await load()
+    const tz = 'Asia/Kolkata'
+    await checkInMember({
+      memberId: 'm1',
+      timezone: tz,
+      now: new Date('2026-03-10T06:00:00.000Z'),
+    })
+
+    await checkOutMember({
+      memberId: 'm1',
+      timezone: tz,
+      at: '2026-03-10T17:30:00.000Z',
+      source: 'auto',
+    })
+
+    const row = attendanceRows()[0]
+    expect(row.checkOut).toBe('2026-03-10T17:30:00.000Z')
+    expect(row.checkOutDay).toBe('2026-03-10')
+    expect(row.checkOutSource).toBe('auto')
+    expect(mocks.logAudit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ details: expect.objectContaining({ source: 'auto' }) })
+    )
   })
 
   /**

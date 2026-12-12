@@ -38,6 +38,13 @@ export { reprojectMember } from './projection/reproject.js'
  */
 export { getDuesDriftReport } from './projection/duesDriftReport.js'
 
+/**
+ * Callable: check-in, check-out and status for a member's personal link.
+ * Unauthenticated by design — the link token is the credential. See
+ * ./memberSelfService.js for the token and transaction guarantees.
+ */
+export { memberSelfService } from './memberSelfService.js'
+
 const STORAGE_BACKUP_PREFIX = 'backups'
 
 /**
